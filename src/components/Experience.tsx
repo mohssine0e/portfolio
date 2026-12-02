@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import type { Education, Experience as ExperienceItem } from '../types';
 import { TerminalSection } from './TerminalSection';
 
@@ -28,7 +29,13 @@ function CommitEntry({
   isLast: boolean;
 }) {
   return (
-    <div className="relative pb-8 pl-6 last:pb-0">
+    <motion.div
+      initial={{ opacity: 0, x: -12 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.35 }}
+      className="relative pb-8 pl-6 last:pb-0"
+    >
       {!isLast && <span className="absolute top-3 left-[5px] h-full w-px bg-line" aria-hidden="true" />}
       <span
         className="absolute top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_0_3px_var(--color-accent-soft)]"
@@ -59,7 +66,7 @@ function CommitEntry({
           ))}
         </ul>
       )}
-    </div>
+    </motion.div>
   );
 }
 

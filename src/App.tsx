@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
+import Lenis from 'lenis';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { useSpotlightTracking } from './hooks/useSpotlightTracking';
 import { CursorGlow } from './components/CursorGlow';
 import { HelpTerminal } from './components/HelpTerminal';
 import { GutterRail } from './components/GutterRail';
-import { Nav } from './components/Nav';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Skills } from './components/Skills';
@@ -14,13 +14,14 @@ import { MoreBadges } from './components/MoreBadges';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { Wrap } from './components/Wrap';
+import { FloatingDock } from './components/FloatingDock';
+import { CommandPalette } from './components/CommandPalette';
 
 const BOOT_LINES = ['[ ok ] fonts.woff2 self-hosted', '[ ok ] data.json parsed', '[ ok ] sections mounted'];
 
 /** Fake boot log, played once per browser session on the first visit only. */
 function shouldBoot() {
   try {
-    // sessionStorage access can throw when storage is blocked (strict privacy modes)
     return (
       !sessionStorage.getItem('booted') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
@@ -32,7 +33,44 @@ function shouldBoot() {
 export default function App() {
   const state = usePortfolioData();
   const [booting, setBooting] = useState(shouldBoot);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   useSpotlightTracking();
+
+  // Smooth inertia scrolling via Lenis
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
+    let rafId = 0;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Global hotkeys: Cmd+K / Ctrl+K and '/' for Command Palette
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement;
+      const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      } else if (e.key === '/' && !isInput && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!booting) return;
@@ -40,7 +78,7 @@ export default function App() {
       try {
         sessionStorage.setItem('booted', '1');
       } catch {
-        /* storage blocked: boot will just replay next load */
+        /* storage blocked */
       }
       setBooting(false);
     }, 450);
@@ -88,7 +126,6 @@ export default function App() {
       <a href="#about" className="skip-link">
         Skip to content
       </a>
-      <Nav name={data.personal.name} />
       <GutterRail />
       <Hero data={data} />
       <About personal={data.personal} />
@@ -103,6 +140,8 @@ export default function App() {
       />
       <Contact data={data} />
       <Footer name={data.personal.name} socials={data.socials} />
+      <FloatingDock onOpenPalette={() => setPaletteOpen(true)} />
+      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} data={data} />
       <HelpTerminal socials={data.socials} />
       <CursorGlow />
     </>

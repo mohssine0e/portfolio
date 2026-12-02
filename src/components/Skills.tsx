@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import type { TechnicalSkills } from '../types';
 import { Icon } from './Icon';
 import { TerminalSection } from './TerminalSection';
@@ -15,17 +16,23 @@ function TreeList({ items }: { items: string[] }) {
   );
 }
 
-function SkillDir({ dir, items }: { dir: string; items: string[] }) {
+function SkillDir({ dir, items, index }: { dir: string; items: string[]; index: number }) {
   if (!items?.length) return null;
   return (
-    <div className="spotlight-parent relative z-0 mb-5 break-inside-avoid overflow-hidden rounded-lg border border-line bg-bg-raised p-4 sm:p-5">
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.35, delay: index * 0.06 }}
+      className="spotlight-parent relative z-0 mb-5 break-inside-avoid overflow-hidden rounded-xl border border-line bg-bg-raised/90 p-4 transition-colors hover:border-accent/50 sm:p-5"
+    >
       <span className="spotlight" />
       <p className="font-mono text-sm font-semibold text-accent">
         <Icon name="folder-open" className="mr-2 h-4 w-4 text-ink-mute" />
         {dir}/
       </p>
       <TreeList items={items} />
-    </div>
+    </motion.div>
   );
 }
 
@@ -42,11 +49,9 @@ export function Skills({ skills }: { skills: TechnicalSkills }) {
 
   return (
     <TerminalSection id="skills" label="02 — Skills" title="Toolbox" command="tree ~/skills" tint>
-      {/* CSS-columns masonry: cards keep their natural height instead of
-          stretching to the tallest card in a grid row */}
       <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-        {dirs.map(([dir, items]) => (
-          <SkillDir key={dir} dir={dir} items={items} />
+        {dirs.map(([dir, items], idx) => (
+          <SkillDir key={dir} dir={dir} items={items} index={idx} />
         ))}
       </div>
     </TerminalSection>

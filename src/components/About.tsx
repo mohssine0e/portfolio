@@ -1,62 +1,53 @@
-import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import type { Personal } from '../types';
 import { TerminalSection } from './TerminalSection';
 
-function ManSection({ title, children, last = false }: { title: string; children: ReactNode; last?: boolean }) {
-  return (
-    <div className={last ? 'mb-4' : 'mb-5'}>
-      <p className="text-xs font-bold tracking-widest text-ink">{title}</p>
-      <div className="mt-1.5 pl-4">{children}</div>
-    </div>
-  );
-}
+const HIGHLIGHTS = [
+  { label: 'Focus', value: 'Java 21 & Distributed Systems' },
+  { label: 'Education', value: 'ENSAH · Software Eng. (2024–2027)' },
+  { label: 'Experience', value: '2 Internships @ ShiftBricks' },
+  { label: 'Availability', value: 'PFE Internship (5–6 Months)' },
+];
 
 export function About({ personal }: { personal: Personal }) {
   return (
-    <TerminalSection id="about" label="01 — About" title="Profile" command="man mohssine" width="prose">
-        <div className="max-w-[760px] rounded-lg border border-line bg-bg-tint p-5 font-mono text-sm leading-relaxed sm:p-7">
-          <ManSection title="NAME">
-            <span className="text-ink">{personal.name}</span>
-            <span className="text-ink-soft"> — {personal.title}</span>
-          </ManSection>
-
-          <ManSection title="SYNOPSIS">
-            <span className="text-accent">whoami</span>
-            <span className="text-ink-soft"> --focus=backend --os=arch --hobby=chess</span>
-          </ManSection>
-
-          <ManSection title="DESCRIPTION">
-            <p className="max-w-[62ch] text-ink-soft">{personal.description}</p>
-          </ManSection>
-
-          <ManSection title="OPTIONS" last>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-              <dt className="text-ink-mute">--location</dt>
-              <dd className="m-0 text-ink">{personal.location}</dd>
-              <dt className="text-ink-mute">--focus</dt>
-              <dd className="m-0 text-ink">Microservices &amp; distributed systems</dd>
-              <dt className="text-ink-mute">--stack</dt>
-              <dd className="m-0 text-ink">Java, Spring Boot</dd>
-              <dt className="text-ink-mute">--seeking</dt>
-              <dd className="m-0 text-ink">PFE internship (5&ndash;6 months)</dd>
-            </dl>
-          </ManSection>
-
-          <p className="border-t border-line pt-4 text-xs text-ink-mute">
-            SEE ALSO{' '}
-            <a href="#skills" className="text-accent hover:underline">
-              skills(1)
-            </a>
-            ,{' '}
-            <a href="#experience" className="text-accent hover:underline">
-              experience(1)
-            </a>
-            ,{' '}
-            <a href="#projects" className="text-accent hover:underline">
-              projects(1)
-            </a>
+    <TerminalSection id="about" label="01 — About" title="Profile" command="cat ~/profile.json" width="prose">
+      <div className="grid gap-5 md:grid-cols-[1.25fr_0.9fr]">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.35 }}
+          className="spotlight-parent relative overflow-hidden rounded-xl border border-line bg-bg-tint p-6"
+        >
+          <span className="spotlight" />
+          <p className="mb-3 font-mono text-xs font-semibold tracking-widest text-accent uppercase">
+            // summary
           </p>
+          <p className="text-[0.98rem] leading-relaxed text-ink-soft">{personal.description}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="chip">Arch Linux</span>
+            <span className="chip">Open Source</span>
+            <span className="chip">Chess Club President</span>
+          </div>
+        </motion.div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
+          {HIGHLIGHTS.map((item, i) => (
+            <motion.div
+              key={item.label}
+              initial={{ opacity: 0, x: 12 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.3, delay: i * 0.06 }}
+              className="rounded-xl border border-line bg-bg-raised/85 px-4 py-3 transition-colors hover:border-accent/40"
+            >
+              <p className="font-mono text-[0.68rem] tracking-wider text-ink-mute uppercase">{item.label}</p>
+              <p className="mt-0.5 font-mono text-sm font-medium text-ink">{item.value}</p>
+            </motion.div>
+          ))}
         </div>
+      </div>
     </TerminalSection>
   );
 }
