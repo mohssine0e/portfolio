@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohssineechlaihi.vercel.app/sitemap.xml
+# Sitemap: replace <your-domain> after deploy, e.g. https://mohssine-echlaihi.vercel.app/sitemap.xml
+Sitemap: https://<your-domain>/sitemap.xml
