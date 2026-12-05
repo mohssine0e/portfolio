@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { PortfolioData } from '../types';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { Icon } from './Icon';
@@ -81,34 +81,103 @@ const STACK_ITEMS = [
   },
 ];
 
-export function Hero({ data }: { data: PortfolioData }) {
+export function Hero({
+  data,
+  onSelectTech,
+  onOpenCV,
+  onOpenPing,
+}: {
+  data: PortfolioData;
+  onSelectTech: (tech: string) => void;
+  onOpenCV: (lang: 'en' | 'fr') => void;
+  onOpenPing: () => void;
+}) {
   const avatarRef = useRef<HTMLImageElement>(null);
-  const emailBtnRef = useRef<HTMLAnchorElement>(null);
+  const avatarBoxRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
+  const emailBtnRef = useRef<HTMLButtonElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [hudActive, setHudActive] = useState(false);
+  const [telemetry, setTelemetry] = useState({ threads: 24, mem: 142, lat: 3.8, hex: '0x7F4A' });
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+
+  const ROLES = [
+    data.personal.title,
+    'Distributed Systems & Microservices',
+    'Java 21 · Spring Boot 3 · Cloud-Native',
+  ];
 
   const { typed, done } = useTypewriter('whoami --verbose', 40);
 
   useEffect(() => setLoaded(true), []);
 
-  // Subtle 3D tilt on the hero portrait
+  // Rotating terminal subtitle
   useEffect(() => {
+    const id = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % ROLES.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [ROLES.length]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(data.personal.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // Fluctuating minimal terminal numbers while hovering portrait
+  useEffect(() => {
+    if (!hudActive) return;
+    const id = setInterval(() => {
+      setTelemetry({
+        threads: 20 + Math.floor(Math.random() * 12),
+        mem: 136 + Math.floor(Math.random() * 18),
+        lat: Number((3.1 + Math.random() * 1.4).toFixed(1)),
+        hex: `0x${Math.floor(0x1000 + Math.random() * 0xefff)
+          .toString(16)
+          .toUpperCase()}`,
+      });
+    }, 180);
+    return () => clearInterval(id);
+  }, [hudActive]);
+
+  // Subtle 3D tilt + mouse-following compact telemetry HUD on portrait hover
+  useEffect(() => {
+    const box = avatarBoxRef.current;
     const avatar = avatarRef.current;
-    if (!avatar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!box || !avatar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     function onMove(e: MouseEvent) {
-      const rect = avatar!.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      const rect = box!.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const px = mx / rect.width - 0.5;
+      const py = my / rect.height - 0.5;
       avatar!.style.transform = `perspective(500px) rotateY(${px * 8}deg) rotateX(${-py * 8}deg)`;
+      if (hudRef.current) {
+        hudRef.current.style.transform = `translate3d(${mx + 14}px, ${my - 28}px, 0)`;
+      }
+    }
+    function onEnter() {
+      setHudActive(true);
     }
     function onLeave() {
+      setHudActive(false);
       avatar!.style.transform = '';
     }
-    avatar.addEventListener('mousemove', onMove);
-    avatar.addEventListener('mouseleave', onLeave);
+    box.addEventListener('mousemove', onMove);
+    box.addEventListener('mouseenter', onEnter);
+    box.addEventListener('mouseleave', onLeave);
     return () => {
-      avatar.removeEventListener('mousemove', onMove);
-      avatar.removeEventListener('mouseleave', onLeave);
+      box.removeEventListener('mousemove', onMove);
+      box.removeEventListener('mouseenter', onEnter);
+      box.removeEventListener('mouseleave', onLeave);
     };
   }, []);
 
@@ -148,15 +217,25 @@ export function Hero({ data }: { data: PortfolioData }) {
       <Wrap className="relative z-[1] grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
         {/* Left Column: Status, Identity, Bio & Stack */}
         <div className="min-w-0">
-          {/* Status Pill with ambient emerald glow */}
+          {/* Status Pill + One-Click Copy Email */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mb-7 inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent-soft px-3.5 py-1.5 font-mono text-xs text-accent shadow-[0_0_24px_rgba(0,229,160,0.18)]"
+            className="mb-7 flex flex-wrap items-center gap-2.5"
           >
-            <span className="pulse-dot h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-            <span>Open to PFE Internships (5–6 mos) • {data.personal.location}</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent-soft px-3.5 py-1.5 font-mono text-xs text-accent shadow-[0_0_24px_rgba(0,229,160,0.18)]">
+              <span className="pulse-dot h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+              <span>Open to PFE Internships (5–6 mos) • {data.personal.location}</span>
+            </div>
+            <button
+              type="button"
+              onClick={copyEmail}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg-raised/75 px-3 py-1.5 font-mono text-[0.72rem] text-ink-soft transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <Icon name={copiedEmail ? 'check' : 'copy'} className="h-3 w-3 text-accent" />
+              <span>{copiedEmail ? 'copied!' : data.personal.email}</span>
+            </button>
           </motion.div>
 
           <p className="terminal-line">
@@ -167,28 +246,59 @@ export function Hero({ data }: { data: PortfolioData }) {
             </span>
           </p>
 
-          <h1 className="hero-print mt-2 bg-gradient-to-r from-ink via-ink to-accent/90 bg-clip-text text-[clamp(2.6rem,5.8vw,4.35rem)] leading-[1.06] font-bold tracking-tight text-transparent">
+          <h1
+            ref={nameRef}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty('--hx', `${e.clientX - rect.left}px`);
+              e.currentTarget.style.setProperty('--hy', `${e.clientY - rect.top}px`);
+            }}
+            style={{
+              backgroundImage:
+                'radial-gradient(220px circle at var(--hx, 50%) var(--hy, 50%), #00e5a0, #e6edf3 55%, #9aa5b1 100%)',
+            }}
+            className="hero-print mt-2 bg-clip-text text-[clamp(2.6rem,5.8vw,4.35rem)] leading-[1.06] font-bold tracking-tight text-transparent"
+          >
             {data.personal.name}
           </h1>
 
-          <p className="hero-fade hero-fade-1 mt-3 font-mono text-[1.05rem] font-medium text-accent">
-            {data.personal.title}
-            {done && <span className="cursor-blink text-accent">█</span>}
-          </p>
+          <div className="hero-fade hero-fade-1 mt-3 min-h-[1.6rem] font-mono text-[1.05rem] font-medium text-accent">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={roleIndex}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                className="inline-block"
+              >
+                {ROLES[roleIndex]}
+                {done && <span className="cursor-blink text-accent">█</span>}
+              </motion.span>
+            </AnimatePresence>
+          </div>
 
           <p className="hero-fade hero-fade-2 mt-4 max-w-[46ch] text-[1.02rem] leading-relaxed text-ink-soft">
             {data.personal.headline}
           </p>
 
-          {/* Stack Row with Icons & Vertical Dividers */}
-          <div className="hero-fade hero-fade-3 mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-2 font-mono text-xs text-ink-soft">
+          {/* Stack Row with Discord-style spring hover & Vertical Dividers */}
+          <div className="hero-fade hero-fade-3 mt-7 flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-xs text-ink-soft">
             <span className="text-ink-mute">stack:</span>
             {STACK_ITEMS.map((item, idx) => (
               <span key={item.name} className="inline-flex items-center gap-1.5">
-                {item.icon}
-                <span className="text-ink/90">{item.name}</span>
+                <motion.button
+                  type="button"
+                  onClick={() => onSelectTech(item.name)}
+                  whileHover={{ scale: 1.18, y: -3 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-1.5 py-0.5 font-mono text-xs transition-colors hover:bg-accent-soft hover:text-accent"
+                >
+                  {item.icon}
+                  <span className="text-ink/90">{item.name}</span>
+                </motion.button>
                 {idx < STACK_ITEMS.length - 1 && (
-                  <span className="ml-1 text-line" aria-hidden="true">
+                  <span className="text-line" aria-hidden="true">
                     |
                   </span>
                 )}
@@ -222,25 +332,31 @@ export function Hero({ data }: { data: PortfolioData }) {
               aria-hidden="true"
             />
 
-            {/* Faint floating architectural motifs */}
-            <div
-              className="pointer-events-none absolute top-14 left-4 hidden rounded-lg border border-accent/20 bg-bg-raised/40 px-2.5 py-1.5 font-mono text-[0.65rem] text-accent/70 backdrop-blur-sm sm:block"
-              aria-hidden="true"
-            >
-              @SpringBootApplication
-            </div>
-            <div
-              className="pointer-events-none absolute top-24 right-4 hidden rounded-lg border border-line bg-bg-raised/40 px-2.5 py-1.5 font-mono text-[0.65rem] text-ink-mute backdrop-blur-sm sm:block"
-              aria-hidden="true"
-            >
-              Java 21 · VirtualThreads
-            </div>
-
             {/* 3D Web Mesh behind the portrait */}
             <Network3DMesh />
 
             {/* Seamless Cut-out Portrait with bottom linear-gradient fade */}
-            <div className="hero-avatar relative z-10 flex items-end justify-center">
+            <div ref={avatarBoxRef} className="hero-avatar relative z-10 flex items-end justify-center">
+              {/* Compact mouse-following terminal telemetry HUD */}
+              <div
+                ref={hudRef}
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-0 left-0 z-30 hidden rounded border border-accent/40 bg-bg/85 px-2 py-1 font-mono text-[0.62rem] leading-tight text-accent shadow-[0_0_16px_rgba(0,229,160,0.2)] backdrop-blur-md transition-opacity duration-150 sm:block ${
+                  hudActive ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap">
+                  <span>THR:{telemetry.threads}</span>
+                  <span className="text-ink-mute">|</span>
+                  <span>{telemetry.mem}MB</span>
+                </div>
+                <div className="flex items-center gap-2 whitespace-nowrap text-ink-soft">
+                  <span>{telemetry.lat}ms</span>
+                  <span className="text-ink-mute">|</span>
+                  <span className="text-accent/80">{telemetry.hex}</span>
+                </div>
+              </div>
+
               <img
                 ref={avatarRef}
                 src="/images/me_no_bg.png"
@@ -257,64 +373,72 @@ export function Hero({ data }: { data: PortfolioData }) {
             </div>
           </div>
 
-          {/* Action Buttons Row directly underneath the portrait */}
-          <div className="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <a
-              ref={emailBtnRef}
-              href="#contact"
-              className="btn hero-pop border-0 bg-[#2ee59d] px-4 py-2 text-xs font-semibold text-[#06120e] shadow-[0_0_24px_rgba(46,229,157,0.4)] hover:bg-[#3df0aa]"
-              style={{ '--d': '0.1s' } as CSSProperties}
-            >
-              <Icon name="mail" className="h-3.5 w-3.5" /> Contact me
-            </a>
-            <a
-              href={data.socials.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost hero-pop bg-bg-raised/70 px-3.5 py-2 text-xs backdrop-blur-md"
-              style={{ '--d': '0.18s' } as CSSProperties}
-            >
-              <Icon name="github" className="h-3.5 w-3.5" /> GitHub
-            </a>
-            <a
-              href={data.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-ghost hero-pop bg-bg-raised/70 px-3.5 py-2 text-xs backdrop-blur-md"
-              style={{ '--d': '0.26s' } as CSSProperties}
-            >
-              <Icon name="linkedin" className="h-3.5 w-3.5" /> LinkedIn
-            </a>
-            {(data.socials.cv_en || data.socials.cv_fr) && (
-              <div
-                className="btn btn-ghost hero-pop bg-bg-raised/70 p-0 text-xs backdrop-blur-md"
+          {/* Action Buttons: Primary row (Send me a message + CV), Secondary row (GitHub + LinkedIn) */}
+          <div className="relative z-20 mt-4 flex flex-col items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                ref={emailBtnRef}
+                type="button"
+                onClick={onOpenPing}
+                className="btn hero-pop cursor-pointer border-0 bg-[#2ee59d] px-4 py-2 text-xs font-semibold text-[#06120e] shadow-[0_0_24px_rgba(46,229,157,0.4)] hover:bg-[#3df0aa]"
+                style={{ '--d': '0.1s' } as CSSProperties}
+              >
+                <Icon name="mail" className="h-3.5 w-3.5" /> Send me a message
+              </button>
+              {(data.socials.cv_en || data.socials.cv_fr) && (
+                <div
+                  className="hero-pop inline-flex items-center gap-1 rounded-full border border-accent/30 bg-bg-raised/80 p-1 font-mono text-xs backdrop-blur-md"
+                  style={{ '--d': '0.2s' } as CSSProperties}
+                >
+                  <span className="flex items-center gap-1.5 pl-2.5 pr-1 text-[0.7rem] text-ink-soft">
+                    <Icon name="file" className="h-3.5 w-3.5 text-accent" />
+                    <span>Resume</span>
+                  </span>
+                  {data.socials.cv_en && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCV('en')}
+                      className="cursor-pointer rounded-full border-0 bg-accent-soft px-2.5 py-1 font-mono text-[0.7rem] font-semibold text-accent transition-colors hover:bg-accent hover:text-bg"
+                    >
+                      EN
+                    </button>
+                  )}
+                  {data.socials.cv_fr && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCV('fr')}
+                      className="cursor-pointer rounded-full border-0 bg-transparent px-2.5 py-1 font-mono text-[0.7rem] font-semibold text-ink-soft transition-colors hover:bg-accent hover:text-bg"
+                    >
+                      FR
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-center gap-4">
+              <a
+                href={data.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+                style={{ '--d': '0.28s' } as CSSProperties}
+              >
+                <Icon name="github" className="h-3.5 w-3.5" /> GitHub
+              </a>
+              <span className="text-line" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href={data.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
                 style={{ '--d': '0.34s' } as CSSProperties}
               >
-                <span className="flex items-center gap-1.5 py-2 pl-3">
-                  <Icon name="file" className="h-3.5 w-3.5" /> CV
-                </span>
-                {data.socials.cv_en && (
-                  <a
-                    href={data.socials.cv_en}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-2 font-semibold text-accent no-underline transition-colors hover:bg-accent-soft"
-                  >
-                    EN
-                  </a>
-                )}
-                {data.socials.cv_fr && (
-                  <a
-                    href={data.socials.cv_fr}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-l border-line px-2.5 py-2 font-semibold text-accent no-underline transition-colors hover:bg-accent-soft"
-                  >
-                    FR
-                  </a>
-                )}
-              </div>
-            )}
+                <Icon name="linkedin" className="h-3.5 w-3.5" /> LinkedIn
+              </a>
+            </div>
           </div>
         </motion.div>
       </Wrap>

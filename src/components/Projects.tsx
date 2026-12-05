@@ -250,11 +250,25 @@ function ProjectModal({
   );
 }
 
-export function Projects({ projects }: { projects: Project[] }) {
+export function Projects({
+  projects,
+  techFilter,
+  onClearFilter,
+}: {
+  projects: Project[];
+  techFilter?: string | null;
+  onClearFilter?: () => void;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  const visibleProjects = techFilter
+    ? projects.filter((p) =>
+        p.technologies.some((t) => t.toLowerCase().includes(techFilter.toLowerCase())),
+      )
+    : projects;
 
   function checkScroll() {
     const el = scrollRef.current;
@@ -295,10 +309,24 @@ export function Projects({ projects }: { projects: Project[] }) {
       exitLine={`${projects.length} repositories · click any card to inspect architecture`}
     >
       <div className="relative">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="font-mono text-xs text-ink-mute">
-            <span className="text-accent">&gt;</span> scroll horizontally or click a card ({projects.length} repositories)
-          </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <p className="font-mono text-xs text-ink-mute">
+              <span className="text-accent">&gt;</span>{' '}
+              {techFilter
+                ? `filtered by ${techFilter} (${visibleProjects.length})`
+                : `scroll horizontally or click a card (${visibleProjects.length} repositories)`}
+            </p>
+            {techFilter && onClearFilter && (
+              <button
+                type="button"
+                onClick={onClearFilter}
+                className="cursor-pointer rounded border border-accent/40 bg-accent-soft px-2 py-0.5 font-mono text-[0.68rem] text-accent hover:bg-accent hover:text-bg"
+              >
+                clear &times;
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -326,7 +354,7 @@ export function Projects({ projects }: { projects: Project[] }) {
           className="flex snap-x snap-mandatory gap-6 overflow-x-auto pt-1 pb-6 scroll-smooth"
           style={{ scrollbarWidth: 'thin' }}
         >
-          {projects.map((p) => (
+          {visibleProjects.map((p) => (
             <div
               key={p.id}
               className="project-card-slot flex w-[88vw] max-w-[460px] shrink-0 snap-start sm:max-w-[480px]"

@@ -16,6 +16,9 @@ import { Footer } from './components/Footer';
 import { Wrap } from './components/Wrap';
 import { FloatingDock } from './components/FloatingDock';
 import { CommandPalette } from './components/CommandPalette';
+import { ScrollProgress } from './components/ScrollProgress';
+import { CVModal } from './components/CVModal';
+import { QuickPingModal } from './components/QuickPingModal';
 
 const BOOT_LINES = ['[ ok ] fonts.woff2 self-hosted', '[ ok ] data.json parsed', '[ ok ] sections mounted'];
 
@@ -34,6 +37,9 @@ export default function App() {
   const state = usePortfolioData();
   const [booting, setBooting] = useState(shouldBoot);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [techFilter, setTechFilter] = useState<string | null>(null);
+  const [cvLang, setCvLang] = useState<'en' | 'fr' | null>(null);
+  const [pingOpen, setPingOpen] = useState(false);
   useSpotlightTracking();
 
   // Smooth inertia scrolling via Lenis
@@ -126,12 +132,25 @@ export default function App() {
       <a href="#about" className="skip-link">
         Skip to content
       </a>
+      <ScrollProgress />
       <GutterRail />
-      <Hero data={data} />
+      <Hero
+        data={data}
+        onSelectTech={(tech) => {
+          setTechFilter(tech);
+          document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onOpenCV={(lang) => setCvLang(lang)}
+        onOpenPing={() => setPingOpen(true)}
+      />
       <About personal={data.personal} />
       <Skills skills={data.technical_skills} />
       <ExperienceEducation experience={data.experience} education={data.education} />
-      <Projects projects={data.projects} />
+      <Projects
+        projects={data.projects}
+        techFilter={techFilter}
+        onClearFilter={() => setTechFilter(null)}
+      />
       <MoreBadges
         certifications={data.certifications}
         leadership={data.leadership}
@@ -142,6 +161,18 @@ export default function App() {
       <Footer name={data.personal.name} socials={data.socials} />
       <FloatingDock onOpenPalette={() => setPaletteOpen(true)} />
       <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} data={data} />
+      <CVModal
+        lang={cvLang}
+        cvEn={data.socials.cv_en}
+        cvFr={data.socials.cv_fr}
+        onClose={() => setCvLang(null)}
+        onSwitchLang={(l) => setCvLang(l)}
+      />
+      <QuickPingModal
+        isOpen={pingOpen}
+        onClose={() => setPingOpen(false)}
+        fallbackEmail={data.personal.email}
+      />
       <HelpTerminal socials={data.socials} />
       <CursorGlow />
     </>

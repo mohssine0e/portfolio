@@ -6,6 +6,25 @@ interface Node3D {
   z: number;
   radius: number;
   color: string;
+  label?: string;
+}
+
+const NODE_LABELS = [
+  'api-gateway',
+  'rabbitmq',
+  'virtual-threads',
+  'docker-engine',
+  'postgres',
+  'sse-stream',
+  'spring-cloud',
+  'auth-svc',
+];
+
+interface Packet {
+  from: number;
+  to: number;
+  progress: number;
+  speed: number;
 }
 
 export function Network3DMesh() {
@@ -21,9 +40,9 @@ export function Network3DMesh() {
     let isVisible = true;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const NODE_COUNT = 22;
+    const NODE_COUNT = 26;
     const nodes: Node3D[] = [];
-    const radius = 220;
+    const radius = 290;
 
     for (let i = 0; i < NODE_COUNT; i++) {
       const phi = Math.acos(1 - (2 * (i + 0.5)) / NODE_COUNT);
@@ -36,13 +55,23 @@ export function Network3DMesh() {
         z: r * Math.cos(phi),
         radius: 2 + Math.random() * 1.8,
         color: i % 3 === 0 ? '#00e5a0' : '#38bdf8',
+        label: i < NODE_LABELS.length ? NODE_LABELS[i] : undefined,
       });
     }
+
+    const packets: Packet[] = Array.from({ length: 5 }, () => {
+      const from = Math.floor(Math.random() * NODE_COUNT);
+      let to = Math.floor(Math.random() * NODE_COUNT);
+      while (to === from) to = Math.floor(Math.random() * NODE_COUNT);
+      return { from, to, progress: Math.random(), speed: 0.008 + Math.random() * 0.008 };
+    });
 
     let rotX = 0;
     let rotY = 0;
     let targetRotX = 0;
     let targetRotY = 0;
+    let mousePx = -999;
+    let mousePy = -999;
 
     function resize() {
       if (!canvas) return;
@@ -59,8 +88,10 @@ export function Network3DMesh() {
     function onMouseMove(e: MouseEvent) {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const mx = (e.clientX - rect.left) / rect.width - 0.5;
-      const my = (e.clientY - rect.top) / rect.height - 0.5;
+      mousePx = e.clientX - rect.left;
+      mousePy = e.clientY - rect.top;
+      const mx = mousePx / rect.width - 0.5;
+      const my = mousePy / rect.height - 0.5;
       targetRotY = mx * 0.6;
       targetRotX = -my * 0.4;
     }
@@ -113,10 +144,11 @@ export function Network3DMesh() {
           z: z2,
           color: node.color,
           radius: node.radius * scale,
+          label: node.label,
         };
       });
 
-      const maxDist = 130;
+      const maxDist = 160;
       ctx!.lineWidth = 1;
       for (let i = 0; i < projected.length; i++) {
         for (let j = i + 1; j < projected.length; j++) {
@@ -124,7 +156,7 @@ export function Network3DMesh() {
           const dy = projected[i].py - projected[j].py;
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.18 * Math.min(projected[i].scale, projected[j].scale);
+            const alpha = (1 - dist / maxDist) * 0.2 * Math.min(projected[i].scale, projected[j].scale);
             ctx!.beginPath();
             ctx!.strokeStyle = `rgba(0, 229, 160, ${alpha})`;
             ctx!.moveTo(projected[i].px, projected[i].py);
@@ -134,11 +166,51 @@ export function Network3DMesh() {
         }
       }
 
-      for (const p of projected) {
+      // Traveling data packets along edges
+      if (!prefersReducedMotion) {
+        for (const p of packets) {
+          p.progress += p.speed;
+          if (p.progress >= 1) {
+            p.progress = 0;
+            p.from = p.to;
+            let next = Math.floor(Math.random() * NODE_COUNT);
+            while (next === p.from) next = Math.floor(Math.random() * NODE_COUNT);
+            p.to = next;
+          }
+          const a = projected[p.from];
+          const b = projected[p.to];
+          const px = a.px + (b.px - a.px) * p.progress;
+          const py = a.py + (b.py - a.py) * p.progress;
+          ctx!.beginPath();
+          ctx!.fillStyle = '#00e5a0';
+          ctx!.shadowColor = '#00e5a0';
+          ctx!.shadowBlur = 8;
+          ctx!.arc(px, py, 2.1, 0, Math.PI * 2);
+          ctx!.fill();
+          ctx!.shadowBlur = 0;
+        }
+      }
+
+      // Depth-sorted nodes + hover tooltip
+      const sorted = [...projected].sort((a, b) => a.z - b.z);
+      for (const p of sorted) {
+        const dx = p.px - mousePx;
+        const dy = p.py - mousePy;
+        const isHovered = Math.hypot(dx, dy) < 28;
+
         ctx!.beginPath();
-        ctx!.fillStyle = p.color;
-        ctx!.arc(p.px, p.py, Math.max(1, p.radius), 0, Math.PI * 2);
+        ctx!.fillStyle = isHovered ? '#ffffff' : p.color;
+        ctx!.shadowColor = p.color;
+        ctx!.shadowBlur = isHovered ? 16 : p.scale * 8;
+        ctx!.arc(p.px, p.py, Math.max(1, isHovered ? p.radius * 1.6 : p.radius), 0, Math.PI * 2);
         ctx!.fill();
+        ctx!.shadowBlur = 0;
+
+        if (isHovered && p.label) {
+          ctx!.font = '10px "JetBrains Mono", monospace';
+          ctx!.fillStyle = '#00e5a0';
+          ctx!.fillText(p.label, p.px + 10, p.py + 3);
+        }
       }
 
       if (!prefersReducedMotion) {
@@ -162,7 +234,7 @@ export function Network3DMesh() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <canvas ref={canvasRef} className="h-full w-full opacity-45" />
+      <canvas ref={canvasRef} className="h-full w-full opacity-65" />
     </div>
   );
 }
