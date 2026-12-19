@@ -51,12 +51,9 @@ export function TerminalSection({
             </span>
           </h2>
         </div>
-        {/* the "output": revealed only once the command finishes typing */}
-        <div
-          className={`terminal-output transition-[opacity,transform] duration-500 ease-out ${
-            done ? 'is-done translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
-          }`}
-        >
+        {/* the "output": always visible (typing is decoration only). `is-done`
+            still drives the chip/scanline entrance animations. */}
+        <div className={`terminal-output ${done ? 'is-done' : ''}`}>
           {children}
           {exitLine && (
             <p aria-hidden="true" className="mt-8 font-mono text-xs text-ink-mute">

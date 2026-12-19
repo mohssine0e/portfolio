@@ -1,9 +1,12 @@
 import { motion } from 'framer-motion';
 import { useScrollSpy } from '../hooks/useScrollSpy';
+import { useSoundEnabled } from '../hooks/useSoundEnabled';
+import { toggleSound } from '../lib/sfx';
 import { OPEN_TERMINAL_EVENT, SECTIONS, SECTION_IDS } from '../sections';
 
 export function FloatingDock({ onOpenPalette }: { onOpenPalette: () => void }) {
   const activeId = useScrollSpy(SECTION_IDS);
+  const soundOn = useSoundEnabled();
 
   function openTerminal() {
     window.dispatchEvent(new CustomEvent(OPEN_TERMINAL_EVENT, { detail: { mode: 'help' } }));
@@ -51,6 +54,22 @@ export function FloatingDock({ onOpenPalette }: { onOpenPalette: () => void }) {
         </div>
 
         <div className="mx-1 h-4 w-px bg-line hidden sm:block" aria-hidden="true" />
+
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={soundOn ? 'Turn interface sound off' : 'Turn interface sound on'}
+          aria-pressed={soundOn}
+          title={soundOn ? 'Sound on' : 'Sound off'}
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full font-mono text-xs transition-colors hover:bg-accent-soft"
+        >
+          <span className={`sound-bars ${soundOn ? 'is-on' : ''}`} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
 
         <button
           type="button"

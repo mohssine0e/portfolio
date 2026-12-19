@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useOpenCloseSound } from '../hooks/useOpenCloseSound';
 
 const FORMSPREE_ENDPOINT =
   import.meta.env.VITE_FORMSPREE_ENDPOINT ?? 'https://formspree.io/f/xbgdjejg';
@@ -27,6 +29,8 @@ export function QuickPingModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const inputRef = useRef<HTMLInputElement>(null);
+  useScrollLock(isOpen);
+  useOpenCloseSound(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

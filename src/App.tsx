@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import Lenis from 'lenis';
+import { setLenis } from './lib/lenis';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { useSpotlightTracking } from './hooks/useSpotlightTracking';
+import { useInteractionSounds } from './hooks/useInteractionSounds';
 import { CursorGlow } from './components/CursorGlow';
+import { Cursor } from './components/Cursor';
+import { InvertLens } from './components/InvertLens';
 import { HelpTerminal } from './components/HelpTerminal';
 import { GutterRail } from './components/GutterRail';
 import { Hero } from './components/Hero';
@@ -10,6 +14,7 @@ import { About } from './components/About';
 import { Skills } from './components/Skills';
 import { ExperienceEducation } from './components/Experience';
 import { Projects } from './components/Projects';
+import { GitHubActivity } from './components/GitHubActivity';
 import { MoreBadges } from './components/MoreBadges';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -19,28 +24,18 @@ import { CommandPalette } from './components/CommandPalette';
 import { ScrollProgress } from './components/ScrollProgress';
 import { CVModal } from './components/CVModal';
 import { QuickPingModal } from './components/QuickPingModal';
-
-const BOOT_LINES = ['[ ok ] fonts.woff2 self-hosted', '[ ok ] data.json parsed', '[ ok ] sections mounted'];
-
-/** Fake boot log, played once per browser session on the first visit only. */
-function shouldBoot() {
-  try {
-    return (
-      !sessionStorage.getItem('booted') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  } catch {
-    return false;
-  }
-}
+import { AsciiIntro } from './components/AsciiIntro';
+import { LensAsciiLayer } from './components/LensAsciiLayer';
 
 export default function App() {
   const state = usePortfolioData();
-  const [booting, setBooting] = useState(shouldBoot);
+  const [intro, setIntro] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [techFilter, setTechFilter] = useState<string | null>(null);
   const [cvLang, setCvLang] = useState<'en' | 'fr' | null>(null);
   const [pingOpen, setPingOpen] = useState(false);
   useSpotlightTracking();
+  useInteractionSounds();
 
   // Smooth inertia scrolling via Lenis
   useEffect(() => {
@@ -55,8 +50,10 @@ export default function App() {
       rafId = requestAnimationFrame(raf);
     }
     rafId = requestAnimationFrame(raf);
+    setLenis(lenis);
     return () => {
       cancelAnimationFrame(rafId);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);
@@ -78,37 +75,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  useEffect(() => {
-    if (!booting) return;
-    const t = setTimeout(() => {
-      try {
-        sessionStorage.setItem('booted', '1');
-      } catch {
-        /* storage blocked */
-      }
-      setBooting(false);
-    }, 450);
-    return () => clearTimeout(t);
-  }, [booting]);
-
-  if (state.status === 'loading' || booting) {
+  if (state.status === 'loading') {
     return (
       <Wrap className="pt-12 font-mono text-sm">
         <p className="text-ink-soft">
           <span className="text-accent">$</span> ./portfolio --load
         </p>
-        {booting &&
-          BOOT_LINES.map((line, i) => (
-            <p
-              key={line}
-              className="boot-line text-ink-mute"
-              style={{ animationDelay: `${0.08 + i * 0.1}s` }}
-            >
-              <span className="text-accent">{line.slice(0, 6)}</span>
-              {line.slice(6)}
-            </p>
-          ))}
-        <p className="boot-line" style={{ animationDelay: booting ? '0.35s' : '0s' }}>
+        <p>
           <span className="cursor-blink text-accent">█</span>
         </p>
       </Wrap>
@@ -151,6 +124,7 @@ export default function App() {
         techFilter={techFilter}
         onClearFilter={() => setTechFilter(null)}
       />
+      <GitHubActivity githubUrl={data.socials.github} />
       <MoreBadges
         certifications={data.certifications}
         leadership={data.leadership}
@@ -175,6 +149,10 @@ export default function App() {
       />
       <HelpTerminal socials={data.socials} />
       <CursorGlow />
+      <Cursor />
+      <InvertLens />
+      <LensAsciiLayer />
+      {intro && <AsciiIntro onDone={() => setIntro(false)} />}
     </>
   );
 }

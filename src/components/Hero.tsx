@@ -5,6 +5,9 @@ import { useTypewriter } from '../hooks/useTypewriter';
 import { Icon } from './Icon';
 import { Wrap } from './Wrap';
 import { Network3DMesh } from './Network3DMesh';
+import { Magnetic } from './Magnetic';
+import { play } from '../lib/sfx';
+import { LENS_RADIUS, lensState, subscribeLensOpen } from '../lib/lensState';
 
 const STACK_ITEMS = [
   {
@@ -95,13 +98,20 @@ export function Hero({
   const avatarRef = useRef<HTMLImageElement>(null);
   const avatarBoxRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
-  const emailBtnRef = useRef<HTMLButtonElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [hudActive, setHudActive] = useState(false);
   const [telemetry, setTelemetry] = useState({ threads: 24, mem: 142, lat: 3.8, hex: '0x7F4A' });
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [roleIndex, setRoleIndex] = useState(0);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  const [promptLit, setPromptLit] = useState(
+    () =>
+      !(
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ),
+  );
 
   const ROLES = [
     data.personal.title,
@@ -112,6 +122,43 @@ export function Hero({
   const { typed, done } = useTypewriter('whoami --verbose', 40);
 
   useEffect(() => setLoaded(true), []);
+
+  // On pointer devices the invert lens exists: keep the whoami line hidden
+  // until the lens circle hovers over it. On touch / reduced motion it stays
+  // visible and nothing is hidden.
+  useEffect(() => {
+    const capable =
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!capable) return;
+    let raf = 0;
+    function check() {
+      raf = 0;
+      const el = promptRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const cx = Math.max(r.left, Math.min(lensState.x, r.right));
+      const cy = Math.max(r.top, Math.min(lensState.y, r.bottom));
+      const R = LENS_RADIUS * lensState.scale;
+      const hit =
+        lensState.open && lensState.scale > 0.15 && Math.hypot(lensState.x - cx, lensState.y - cy) <= R;
+      setPromptLit(hit);
+      if (lensState.open) raf = requestAnimationFrame(check);
+    }
+    const unsub = subscribeLensOpen((open) => {
+      if (open) {
+        if (!raf) raf = requestAnimationFrame(check);
+      } else {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        setPromptLit(false);
+      }
+    });
+    return () => {
+      unsub();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Rotating terminal subtitle
   useEffect(() => {
@@ -124,6 +171,7 @@ export function Hero({
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(data.personal.email);
+      play('confirm');
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 1800);
     } catch {
@@ -181,28 +229,6 @@ export function Hero({
     };
   }, []);
 
-  // Magnetic pull on primary CTA
-  useEffect(() => {
-    const btn = emailBtnRef.current;
-    if (!btn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    function onMove(e: MouseEvent) {
-      const rect = btn!.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      btn!.style.transform = `translate(${px * 4}px, ${py * 4 - 1}px)`;
-    }
-    function onLeave() {
-      btn!.style.transform = '';
-    }
-    btn.addEventListener('mousemove', onMove);
-    btn.addEventListener('mouseleave', onLeave);
-    return () => {
-      btn.removeEventListener('mousemove', onMove);
-      btn.removeEventListener('mouseleave', onLeave);
-    };
-  }, []);
-
   return (
     <header
       id="top"
@@ -238,7 +264,14 @@ export function Hero({
             </button>
           </motion.div>
 
-          <p className="terminal-line">
+          <p
+            ref={promptRef}
+            className={`terminal-line transition-[opacity,filter,transform] duration-300 ease-out ${
+              promptLit
+                ? 'translate-y-0 opacity-100 blur-none'
+                : 'pointer-events-none translate-y-1 opacity-0 blur-[3px]'
+            }`}
+          >
             <span className="text-accent">guest@portfolio:~$</span>{' '}
             <span aria-hidden="true">
               {typed}
@@ -277,10 +310,6 @@ export function Hero({
               </motion.span>
             </AnimatePresence>
           </div>
-
-          <p className="hero-fade hero-fade-2 mt-4 max-w-[46ch] text-[1.02rem] leading-relaxed text-ink-soft">
-            {data.personal.headline}
-          </p>
 
           {/* Stack Row with Discord-style spring hover & Vertical Dividers */}
           <div className="hero-fade hero-fade-3 mt-7 flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-xs text-ink-soft">
@@ -359,10 +388,13 @@ export function Hero({
 
               <img
                 ref={avatarRef}
-                src="/images/me_no_bg.png"
+                id="hero-portrait"
+                src="/images/me_no_bg.webp"
                 alt={data.personal.name}
-                width={500}
-                height={560}
+                width={1101}
+                height={1100}
+                decoding="async"
+                draggable={false}
                 fetchPriority="high"
                 style={{
                   maskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
@@ -376,20 +408,22 @@ export function Hero({
           {/* Action Buttons: Primary row (Send me a message + CV), Secondary row (GitHub + LinkedIn) */}
           <div className="relative z-20 mt-4 flex flex-col items-center gap-2.5">
             <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                ref={emailBtnRef}
-                type="button"
-                onClick={onOpenPing}
-                className="btn hero-pop cursor-pointer border-0 bg-[#2ee59d] px-4 py-2 text-xs font-semibold text-[#06120e] shadow-[0_0_24px_rgba(46,229,157,0.4)] hover:bg-[#3df0aa]"
-                style={{ '--d': '0.1s' } as CSSProperties}
-              >
-                <Icon name="mail" className="h-3.5 w-3.5" /> Send me a message
-              </button>
-              {(data.socials.cv_en || data.socials.cv_fr) && (
-                <div
-                  className="hero-pop inline-flex items-center gap-1 rounded-full border border-accent/30 bg-bg-raised/80 p-1 font-mono text-xs backdrop-blur-md"
-                  style={{ '--d': '0.2s' } as CSSProperties}
+              <Magnetic>
+                <button
+                  type="button"
+                  onClick={onOpenPing}
+                  className="btn hero-pop cursor-pointer border-0 bg-[#2ee59d] px-4 py-2 text-xs font-semibold text-[#06120e] shadow-[0_0_24px_rgba(46,229,157,0.4)] hover:bg-[#3df0aa]"
+                  style={{ '--d': '0.1s' } as CSSProperties}
                 >
+                  <Icon name="mail" className="h-3.5 w-3.5" /> Send me a message
+                </button>
+              </Magnetic>
+              {(data.socials.cv_en || data.socials.cv_fr) && (
+                <Magnetic strength={0.18}>
+                  <div
+                    className="hero-pop inline-flex items-center gap-1 rounded-full border border-accent/30 bg-bg-raised/80 p-1 font-mono text-xs backdrop-blur-md"
+                    style={{ '--d': '0.2s' } as CSSProperties}
+                  >
                   <span className="flex items-center gap-1.5 pl-2.5 pr-1 text-[0.7rem] text-ink-soft">
                     <Icon name="file" className="h-3.5 w-3.5 text-accent" />
                     <span>Resume</span>
@@ -412,32 +446,37 @@ export function Hero({
                       FR
                     </button>
                   )}
-                </div>
+                  </div>
+                </Magnetic>
               )}
             </div>
 
             <div className="flex items-center justify-center gap-4">
-              <a
-                href={data.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
-                style={{ '--d': '0.28s' } as CSSProperties}
-              >
-                <Icon name="github" className="h-3.5 w-3.5" /> GitHub
-              </a>
+              <Magnetic strength={0.25}>
+                <a
+                  href={data.socials.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+                  style={{ '--d': '0.28s' } as CSSProperties}
+                >
+                  <Icon name="github" className="h-3.5 w-3.5" /> GitHub
+                </a>
+              </Magnetic>
               <span className="text-line" aria-hidden="true">
                 ·
               </span>
-              <a
-                href={data.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
-                style={{ '--d': '0.34s' } as CSSProperties}
-              >
-                <Icon name="linkedin" className="h-3.5 w-3.5" /> LinkedIn
-              </a>
+              <Magnetic strength={0.25}>
+                <a
+                  href={data.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+                  style={{ '--d': '0.34s' } as CSSProperties}
+                >
+                  <Icon name="linkedin" className="h-3.5 w-3.5" /> LinkedIn
+                </a>
+              </Magnetic>
             </div>
           </div>
         </motion.div>

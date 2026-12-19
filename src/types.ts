@@ -4,7 +4,6 @@ export interface Personal {
   email: string;
   location: string;
   description: string;
-  headline: string;
 }
 
 export interface Socials {

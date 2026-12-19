@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { Project } from '../types';
 import { Icon } from './Icon';
 import { TerminalSection } from './TerminalSection';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { MicroservicesDiagram } from './diagrams/MicroservicesDiagram';
 import { RolesDiagram } from './diagrams/RolesDiagram';
 import { PaaSArchitectureDiagram } from './diagrams/PaaSArchitectureDiagram';
@@ -85,7 +86,13 @@ function ProjectCard({
           <span className="browser-address">localhost:8080/{repo.split('/').pop()}</span>
         </div>
         {project.image ? (
-          <img src={project.image} alt={`${project.name} screenshot`} loading="lazy" className="block w-full" />
+          <img
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            loading="lazy"
+            draggable={false}
+            className="block w-full"
+          />
         ) : Diagram ? (
           <div className="p-3.5">
             <Diagram />
@@ -125,6 +132,7 @@ function ProjectModal({
   const repo = repoLabel(project);
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useScrollLock(true);
 
   useEffect(() => () => clearTimeout(resetTimer.current), []);
 
@@ -197,7 +205,12 @@ function ProjectModal({
             )}
           </div>
           {project.image ? (
-            <img src={project.image} alt={`${project.name} screenshot`} className="block w-full" />
+            <img
+              src={project.image}
+              alt={`${project.name} screenshot`}
+              draggable={false}
+              className="block w-full"
+            />
           ) : Diagram ? (
             <div className="p-4">
               <Diagram />

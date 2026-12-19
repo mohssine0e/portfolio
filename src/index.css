@@ -51,6 +51,18 @@ body {
   color: var(--color-accent);
 }
 
+/* images are never draggable */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* while the invert lens is held, block text selection */
+html.lens-open,
+html.lens-open * {
+  user-select: none !important;
+}
+
 /* subtle film-grain texture, cheap: one inline SVG, no network request */
 body::before {
   content: '';
@@ -134,6 +146,20 @@ body::before {
   .btn:active {
     @apply translate-y-px scale-[0.98];
   }
+  /* cursor-tracked light spot inside buttons; --mx/--my set by Magnetic */
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+    background: radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 60%);
+  }
+  .btn:hover::after {
+    opacity: 1;
+  }
   .btn-primary {
     @apply border-accent bg-accent font-semibold text-bg;
   }
@@ -167,6 +193,77 @@ body::before {
     content: '// ';
     opacity: 0.6;
   }
+
+  /* hover effect for controls without the magnetic wrapper: a soft accent
+     glow washes in behind the element while a thin glowing underline sweeps
+     across it from the left on hover / keyboard focus */
+  .link-corners {
+    position: relative;
+    isolation: isolate;
+  }
+  .link-corners::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: -3px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-accent), rgba(0, 229, 160, 0.1));
+    box-shadow: 0 0 10px rgba(0, 229, 160, 0.55);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 0.2s ease;
+  }
+  .link-corners::after {
+    content: '';
+    position: absolute;
+    inset: -5px -6px;
+    z-index: -1;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(85% 130% at 50% 50%, rgba(0, 229, 160, 0.18), rgba(0, 229, 160, 0.05) 62%, transparent);
+    transition: opacity 0.3s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link-corners:hover::before,
+    .link-corners:focus-visible::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    .link-corners:hover::after,
+    .link-corners:focus-visible::after {
+      opacity: 1;
+    }
+  }
+
+  /* nav sound toggle: four little bars that dance while sound is on */
+  .sound-bars {
+    @apply inline-flex h-3 items-center gap-[2px];
+  }
+  .sound-bars i {
+    display: block;
+    width: 2px;
+    height: 3px;
+    border-radius: 1px;
+    background: var(--color-ink-mute);
+    transition:
+      height 0.25s ease,
+      background-color 0.25s ease;
+  }
+  .sound-bars.is-on i {
+    background: var(--color-accent);
+    animation: sound-bar 1s ease-in-out infinite;
+  }
+  .sound-bars.is-on i:nth-child(1) { animation-delay: 0s; }
+  .sound-bars.is-on i:nth-child(2) { animation-delay: 0.18s; }
+  .sound-bars.is-on i:nth-child(3) { animation-delay: 0.36s; }
+  .sound-bars.is-on i:nth-child(4) { animation-delay: 0.54s; }
 
   /* hero terminal line + typing cursor */
   .terminal-line {
@@ -233,11 +330,6 @@ body::before {
   }
   .hero.is-loaded .avatar-halo {
     opacity: 1;
-  }
-
-  /* boot-log lines pop in sequentially; delays are set inline */
-  .boot-line {
-    animation: boot-in 0.05s ease-out both;
   }
 
   /* skip link for keyboard users: visually hidden until focused */
@@ -356,13 +448,13 @@ body::before {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes boot-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 @keyframes overlay-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sound-bar {
+  0%, 100% { height: 3px; }
+  50% { height: 11px; }
 }
 @keyframes pulse-dot {
   0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.45); }

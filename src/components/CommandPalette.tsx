@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { PortfolioData } from '../types';
 import { Icon, type IconName } from './Icon';
 import { OPEN_TERMINAL_EVENT, SECTIONS } from '../sections';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useOpenCloseSound } from '../hooks/useOpenCloseSound';
 
 interface PaletteItem {
   id: string;
@@ -28,6 +30,8 @@ export function CommandPalette({
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  useScrollLock(isOpen);
+  useOpenCloseSound(isOpen);
 
   const items: PaletteItem[] = useMemo(() => {
     const navItems: PaletteItem[] = SECTIONS.map((s) => ({

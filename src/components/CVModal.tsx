@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './Icon';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { useOpenCloseSound } from '../hooks/useOpenCloseSound';
 
 export function CVModal({
   lang,
@@ -16,6 +18,8 @@ export function CVModal({
   onSwitchLang: (l: 'en' | 'fr') => void;
 }) {
   const activeUrl = lang === 'fr' ? cvFr : cvEn;
+  useScrollLock(Boolean(lang && activeUrl));
+  useOpenCloseSound(Boolean(lang && activeUrl));
 
   useEffect(() => {
     if (!lang) return;
