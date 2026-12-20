@@ -28,7 +28,7 @@ function ChannelLink({ href, icon, children }: { href: string; icon: IconName; c
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="flex items-center gap-3 rounded-md px-2 py-1.5 font-mono text-sm break-all text-ink no-underline transition-colors hover:bg-bg-raised hover:text-accent"
+      className="hv-icon flex items-center gap-3 rounded-md px-2 py-1.5 font-mono text-sm break-all text-ink no-underline transition-colors hover:text-accent"
     >
       <Icon name={icon} className="h-4 w-4 shrink-0 text-accent" />
       {children}
@@ -36,7 +36,13 @@ function ChannelLink({ href, icon, children }: { href: string; icon: IconName; c
   );
 }
 
-export function Contact({ data }: { data: PortfolioData }) {
+export function Contact({
+  data,
+  onOpenCV,
+}: {
+  data: PortfolioData;
+  onOpenCV: (lang: 'en' | 'fr') => void;
+}) {
   const [status, setStatus] = useState<Status>('idle');
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -150,14 +156,14 @@ export function Contact({ data }: { data: PortfolioData }) {
               </p>
               <div className="flex flex-wrap gap-3">
                 {data.socials.cv_en && (
-                  <a href={data.socials.cv_en} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <button type="button" onClick={() => onOpenCV('en')} className="btn btn-ghost cursor-pointer">
                     <Icon name="file" /> CV — English
-                  </a>
+                  </button>
                 )}
                 {data.socials.cv_fr && (
-                  <a href={data.socials.cv_fr} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <button type="button" onClick={() => onOpenCV('fr')} className="btn btn-ghost cursor-pointer">
                     <Icon name="file" /> CV — Français
-                  </a>
+                  </button>
                 )}
               </div>
             </>

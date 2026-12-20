@@ -10,7 +10,7 @@ function FooterLink({ href, icon, label }: { href: string; icon: IconName; label
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       aria-label={label}
       title={label}
-      className="text-ink-mute transition-colors hover:text-accent"
+      className="hv-icon text-ink-mute transition-colors hover:text-accent"
     >
       <Icon name={icon} className="h-4.5 w-4.5" />
     </a>

@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './Icon';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { useOpenCloseSound } from '../hooks/useOpenCloseSound';
@@ -30,27 +29,20 @@ export function CVModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lang, onClose]);
 
+  if (!lang || !activeUrl) return null;
+
   return (
-    <AnimatePresence>
-      {lang && activeUrl && (
-        <motion.div
+        <div
           role="dialog"
           aria-modal="true"
           aria-label="CV Preview"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-3 backdrop-blur-md sm:p-6"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-3 backdrop-blur-md sm:p-6"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-            className="flex h-[86vh] w-full max-w-[860px] flex-col overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
+          <div
+            className="modal-panel flex h-[86vh] w-full max-w-[860px] flex-col overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
           >
             {/* Terminal Chrome Header */}
             <div className="flex items-center justify-between gap-3 border-b border-line bg-bg-tint px-4 py-2.5">
@@ -110,9 +102,7 @@ export function CVModal({
               title={`Mohssine Echlaihi CV (${lang.toUpperCase()})`}
               className="h-full w-full flex-1 border-0 bg-bg"
             />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }

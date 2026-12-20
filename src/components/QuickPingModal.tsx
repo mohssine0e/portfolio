@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { useOpenCloseSound } from '../hooks/useOpenCloseSound';
 
@@ -132,28 +131,21 @@ export function QuickPingModal({
     }
   }
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
+        <div
           role="dialog"
           aria-modal="true"
           aria-label="Interactive terminal message"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-md"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-md"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          <div
             onClick={() => inputRef.current?.focus()}
-            className="w-full max-w-[500px] overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
+            className="modal-panel w-full max-w-[500px] overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
           >
             {/* Clean Popout Header */}
             <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
@@ -237,9 +229,7 @@ export function QuickPingModal({
               <span>↑↓ Edit previous</span>
               <span>ESC Close</span>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }

@@ -21,6 +21,17 @@ const HOLD_MS = 170; // same short hold as metic: a quick click never opens the 
 const MOVE_CANCEL = 12; // moving farther than this before the hold cancels the press
 const FLASH_MS = 650; // double click shows the lens for this long, then it closes
 
+// hidden spots on the hero portrait; the HUD target line changes when the
+// lens center passes over one of them. fx/fy are fractions of the image box.
+const BASE_TARGET = 'Target: Backend';
+const SECRETS: Array<{ fx: number; fy: number; r: number; text: string }> = [
+  { fx: 0.5, fy: 0.14, r: 62, text: 'Root Access' },
+  { fx: 0.5, fy: 0.34, r: 56, text: 'Eyes: Tracking' },
+  { fx: 0.5, fy: 0.55, r: 56, text: 'Coffee: 0' },
+  { fx: 0.22, fy: 0.66, r: 62, text: 'Sleep.exe not found' },
+  { fx: 0.78, fy: 0.66, r: 62, text: 'Coffee: Low' },
+];
+
 /**
  * Press-and-hold lens: hold the mouse still for a moment and a disc opens under
  * the pointer. The disc is a dark terminal-green scanner that shows light
@@ -34,6 +45,7 @@ export function InvertLens() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const coordRef = useRef<HTMLSpanElement>(null);
   const hudRef = useRef<HTMLSpanElement>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -74,6 +86,26 @@ export function InvertLens() {
       }
       if (hudRef.current) {
         hudRef.current.textContent = `GRID: ${Math.round(targetX)}, ${Math.round(targetY)}`;
+      }
+      if (targetRef.current) {
+        let label = BASE_TARGET;
+        const portrait = document.getElementById('hero-portrait');
+        if (open && portrait) {
+          const pr = portrait.getBoundingClientRect();
+          for (const s of SECRETS) {
+            const sx = pr.left + pr.width * s.fx;
+            const sy = pr.top + pr.height * s.fy;
+            if (Math.hypot(x - sx, y - sy) < s.r) {
+              label = s.text;
+              break;
+            }
+          }
+        }
+        if (targetRef.current.textContent !== label) {
+          targetRef.current.textContent = label;
+          targetRef.current.style.color = label === BASE_TARGET ? '' : '#e6fff5';
+          targetRef.current.style.fontWeight = label === BASE_TARGET ? '' : '700';
+        }
       }
       notifyLensFrame(performance.now());
     }
@@ -182,6 +214,10 @@ export function InvertLens() {
       hide();
     }
 
+    function onVisibility() {
+      if (document.hidden) hide();
+    }
+
     function onSelectStart(e: Event) {
       if (open) e.preventDefault();
     }
@@ -191,6 +227,7 @@ export function InvertLens() {
     window.addEventListener('pointerup', onUp, { passive: true });
     window.addEventListener('pointercancel', onUp, { passive: true });
     window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibility);
     document.documentElement.addEventListener('mouseleave', onBlur);
     document.addEventListener('selectstart', onSelectStart);
 
@@ -205,6 +242,7 @@ export function InvertLens() {
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.documentElement.removeEventListener('mouseleave', onBlur);
       document.removeEventListener('selectstart', onSelectStart);
     };
@@ -245,17 +283,17 @@ export function InvertLens() {
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke="#00e5a0"
+              stroke="#033b2b"
               strokeWidth={t.major ? 1.2 : 0.7}
-              strokeOpacity={t.major ? 0.9 : 0.65}
+              strokeOpacity={t.major ? 0.9 : 0.6}
             />
           ))}
         </svg>
         <div className="absolute inset-0 rounded-full border border-accent" />
         <div className="absolute inset-[11%] rounded-full border border-accent/45" />
         <div className="absolute inset-[32%] rounded-full border border-accent/30" />
-        <div className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-accent/55" />
-        <div className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-accent/55" />
+        <div className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-[#033b2b]/55" />
+        <div className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-[#033b2b]/55" />
         {/* corner brackets */}
         <span className="absolute top-[24%] left-[24%] h-2.5 w-2.5 border-t border-l border-accent/60" />
         <span className="absolute top-[24%] right-[24%] h-2.5 w-2.5 border-t border-r border-accent/60" />
@@ -263,13 +301,13 @@ export function InvertLens() {
         <span className="absolute right-[24%] bottom-[24%] h-2.5 w-2.5 border-r border-b border-accent/60" />
         <div className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_3px_rgba(10,14,20,0.45)]" />
         {/* scan status text */}
-        <div className="absolute top-[56%] right-[13%] font-mono text-[0.4rem] leading-[1.35] tracking-tight text-[#064a36] uppercase">
+        <div className="absolute top-[56%] right-[13%] rounded bg-[#030807]/90 px-1 py-0.5 font-mono text-[0.42rem] leading-[1.4] tracking-tight text-[#e6fff5] uppercase">
           <div>Scanning...</div>
           <div>Sys.loc: Active</div>
           <div>
             <span ref={hudRef}>GRID: 0, 0</span>
           </div>
-          <div>Target: Backend</div>
+          <div ref={targetRef}>Target: Backend</div>
         </div>
         <span
           ref={coordRef}

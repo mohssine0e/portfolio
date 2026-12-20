@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import type { PortfolioData } from '../types';
 import { Icon, type IconName } from './Icon';
 import { OPEN_TERMINAL_EVENT, SECTIONS } from '../sections';
@@ -20,10 +19,12 @@ export function CommandPalette({
   isOpen,
   onClose,
   data,
+  onOpenCV,
 }: {
   isOpen: boolean;
   onClose: () => void;
   data: PortfolioData;
+  onOpenCV: (lang: 'en' | 'fr') => void;
 }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -53,10 +54,10 @@ export function CommandPalette({
               id: 'cv-en',
               category: 'Actions' as const,
               title: 'View Resume (English)',
-              subtitle: 'Open English CV in new tab',
+              subtitle: 'Open CV preview',
               icon: 'file' as IconName,
               action: () => {
-                window.open(data.socials.cv_en!, '_blank', 'noopener,noreferrer');
+                onOpenCV('en');
                 onClose();
               },
             },
@@ -68,10 +69,10 @@ export function CommandPalette({
               id: 'cv-fr',
               category: 'Actions' as const,
               title: 'View Resume (Français)',
-              subtitle: 'Open French CV in new tab',
+              subtitle: 'Open CV preview',
               icon: 'file' as IconName,
               action: () => {
-                window.open(data.socials.cv_fr!, '_blank', 'noopener,noreferrer');
+                onOpenCV('fr');
                 onClose();
               },
             },
@@ -132,7 +133,7 @@ export function CommandPalette({
     ];
 
     return [...navItems, ...actionItems, ...interactiveItems];
-  }, [data, onClose]);
+  }, [data, onClose, onOpenCV]);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return items;
@@ -181,28 +182,20 @@ export function CommandPalette({
     el?.scrollIntoView({ block: 'nearest' });
   }, [selectedIndex]);
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
+        <div
           role="dialog"
           aria-modal="true"
           aria-label="Command Palette"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-bg/75 p-4 backdrop-blur-md sm:p-6 md:p-20"
+          className="modal-overlay fixed inset-0 z-50 flex items-start justify-center bg-bg/75 p-4 backdrop-blur-md sm:p-6 md:p-20"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="relative w-full max-w-[560px] overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+          <div
+            className="modal-panel relative w-full max-w-[560px] overflow-hidden rounded-xl border border-line bg-bg-raised shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
           >
             <div className="flex items-center gap-3 border-b border-line bg-bg-tint px-4 py-3.5">
               <span className="font-mono text-sm text-accent">&gt;</span>
@@ -264,9 +257,7 @@ export function CommandPalette({
                 })
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }

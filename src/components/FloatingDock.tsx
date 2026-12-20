@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useScrollSpy } from '../hooks/useScrollSpy';
 import { useSoundEnabled } from '../hooks/useSoundEnabled';
 import { toggleSound } from '../lib/sfx';
@@ -13,12 +12,9 @@ export function FloatingDock({ onOpenPalette }: { onOpenPalette: () => void }) {
   }
 
   return (
-    <motion.nav
+    <nav
       aria-label="Floating navigation dock"
-      initial={{ y: 40, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.25 }}
-      className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 max-w-[calc(100vw-1.5rem)]"
+      className="dock-in fixed bottom-4 left-1/2 z-40 max-w-[calc(100vw-1.5rem)] -translate-x-1/2"
     >
       <div className="flex items-center gap-1 rounded-full border border-line/90 bg-bg-raised/85 px-2 py-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-xl">
         <a
@@ -41,11 +37,7 @@ export function FloatingDock({ onOpenPalette }: { onOpenPalette: () => void }) {
                 }`}
               >
                 {isActive && (
-                  <motion.span
-                    layoutId="dock-active"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-accent"
-                  />
+                  <span className="absolute inset-0 -z-10 rounded-full bg-accent" />
                 )}
                 {s.label}
               </a>
@@ -90,6 +82,6 @@ export function FloatingDock({ onOpenPalette }: { onOpenPalette: () => void }) {
           Menu
         </button>
       </div>
-    </motion.nav>
+    </nav>
   );
 }

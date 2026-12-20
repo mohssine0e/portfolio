@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import type { Education, Experience as ExperienceItem } from '../types';
 import { TerminalSection } from './TerminalSection';
 
@@ -29,13 +28,7 @@ function CommitEntry({
   isLast: boolean;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -12 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.35 }}
-      className="relative pb-8 pl-6 last:pb-0"
-    >
+    <div className="relative pb-8 pl-6 last:pb-0">
       {!isLast && <span className="absolute top-3 left-[5px] h-full w-px bg-line" aria-hidden="true" />}
       <span
         className="absolute top-1.5 left-0 h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_0_3px_var(--color-accent-soft)]"
@@ -66,50 +59,57 @@ function CommitEntry({
           ))}
         </ul>
       )}
-    </motion.div>
+    </div>
   );
 }
 
 export function ExperienceEducation({
   experience,
   education,
+  author,
 }: {
   experience: ExperienceItem[];
   education: Education[];
+  author: string;
 }) {
   return (
     <>
-      <TerminalSection id="experience" label="03 — Experience" title="Experience" command="git log --author=mohssine">
-          <div>
-            {experience.map((e, i) => (
-              <CommitEntry
-                key={e.id}
-                hash={fakeHash(`${e.company}${e.position}`)}
-                title={e.position}
-                subtitle={`${e.company}${e.location ? ` · ${e.location}` : ''}`}
-                meta={e.duration}
-                tech={e.technologies}
-                bullets={e.responsibilities}
-                isLast={i === experience.length - 1}
-              />
-            ))}
-          </div>
+      <TerminalSection
+        id="experience"
+        label="03 — Experience"
+        title="Experience"
+        command={`git log --author="${author}"`}
+      >
+        <div>
+          {experience.map((e, i) => (
+            <CommitEntry
+              key={e.id}
+              hash={fakeHash(`${e.company}${e.position}`)}
+              title={e.position}
+              subtitle={`${e.company}${e.location ? ` · ${e.location}` : ''}`}
+              meta={e.duration}
+              tech={e.technologies}
+              bullets={e.responsibilities}
+              isLast={i === experience.length - 1}
+            />
+          ))}
+        </div>
       </TerminalSection>
 
       <TerminalSection id="education" label="03.1 — Education" title="Education" command="git log education" tint>
-          <div>
-            {education.map((ed, i) => (
-              <CommitEntry
-                key={ed.id}
-                hash={fakeHash(`${ed.institution}${ed.degree}`)}
-                title={ed.degree + (ed.honors ? ` — ${ed.honors}` : '')}
-                subtitle={ed.institution}
-                meta={ed.period}
-                bullets={ed.coursework ? [`coursework: ${ed.coursework.join(', ')}`] : undefined}
-                isLast={i === education.length - 1}
-              />
-            ))}
-          </div>
+        <div>
+          {education.map((ed, i) => (
+            <CommitEntry
+              key={ed.id}
+              hash={fakeHash(`${ed.institution}${ed.degree}`)}
+              title={ed.degree + (ed.honors ? ` — ${ed.honors}` : '')}
+              subtitle={ed.institution}
+              meta={ed.period}
+              bullets={ed.coursework ? [`coursework: ${ed.coursework.join(', ')}`] : undefined}
+              isLast={i === education.length - 1}
+            />
+          ))}
+        </div>
       </TerminalSection>
     </>
   );

@@ -48,11 +48,12 @@ export function Network3DMesh() {
 
     let animId = 0;
     let isVisible = true;
+    let pageVisible = !document.hidden;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const NODE_COUNT = 26;
     const nodes: Node3D[] = [];
-    const radius = 290;
+    const radius = 345;
 
     for (let i = 0; i < NODE_COUNT; i++) {
       const phi = Math.acos(1 - (2 * (i + 0.5)) / NODE_COUNT);
@@ -64,7 +65,7 @@ export function Network3DMesh() {
         y: r * Math.sin(phi) * Math.sin(theta),
         z: r * Math.cos(phi),
         radius: 2 + Math.random() * 1.8,
-        color: i % 3 === 0 ? '#00e5a0' : '#38bdf8',
+        color: i % 3 === 0 ? '#00e5a0' : '#2dd4bf',
         label: i < NODE_LABELS.length ? NODE_LABELS[i] : undefined,
       });
     }
@@ -116,14 +117,26 @@ export function Network3DMesh() {
 
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
-      if (isVisible && !animId && !prefersReducedMotion) {
+      if (isVisible && pageVisible && !animId && !prefersReducedMotion) {
         animId = requestAnimationFrame(render);
       }
     });
     observer.observe(canvas);
 
+    // pause the mesh while the browser tab is hidden
+    function onVisibility() {
+      pageVisible = !document.hidden;
+      if (!pageVisible) {
+        if (animId) cancelAnimationFrame(animId);
+        animId = 0;
+      } else if (isVisible && !animId && !prefersReducedMotion) {
+        animId = requestAnimationFrame(render);
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+
     function render() {
-      if (!isVisible) {
+      if (!isVisible || !pageVisible) {
         animId = 0;
         return;
       }
@@ -164,7 +177,7 @@ export function Network3DMesh() {
         };
       });
 
-      const maxDist = 160;
+      const maxDist = 190;
       ctx!.lineWidth = 1;
       for (let i = 0; i < projected.length; i++) {
         for (let j = i + 1; j < projected.length; j++) {
@@ -298,22 +311,26 @@ export function Network3DMesh() {
       }
     }
 
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && pageVisible) {
       animId = requestAnimationFrame(render);
-    } else {
+    } else if (prefersReducedMotion) {
       render();
     }
 
     return () => {
       cancelAnimationFrame(animId);
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
     };
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="pointer-events-none absolute top-[-12%] left-[-18%] z-0 h-[124%] w-[136%] overflow-hidden"
+      aria-hidden="true"
+    >
       <canvas ref={canvasRef} className="h-full w-full opacity-65" />
     </div>
   );

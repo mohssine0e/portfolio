@@ -46,12 +46,13 @@ export function Nav({ name }: { name: string }) {
                     linkRefs.current[s.id] = el;
                   }}
                   href={`#${s.id}`}
-                  className={`relative font-mono text-[0.72rem] tracking-wide whitespace-nowrap no-underline transition-colors sm:text-[0.85rem] ${
+                  className={`hv-first relative font-mono text-[0.72rem] tracking-wide whitespace-nowrap no-underline transition-colors sm:text-[0.85rem] ${
                     activeId === s.id ? 'text-accent' : 'text-ink-soft hover:text-accent'
                   }`}
                 >
                   <span className="max-[640px]:hidden">{s.num} </span>
-                  {s.label}
+                  <span className="hv-char">{s.label[0]}</span>
+                  {s.label.slice(1)}
                 </a>
               </li>
             ))}

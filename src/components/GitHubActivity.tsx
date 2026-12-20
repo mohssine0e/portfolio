@@ -44,12 +44,18 @@ function timeAgo(iso: string): string {
   return `${rounded} ${label}${rounded === 1 ? '' : 's'} ago`;
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function JsonRow({ k, value, last = false }: { k: string; value: string | number; last?: boolean }) {
   return (
-    <div className="rounded-xl border border-line bg-bg-raised/85 px-4 py-3 transition-colors hover:border-accent/40">
-      <p className="font-mono text-[0.68rem] tracking-wider text-ink-mute uppercase">{label}</p>
-      <p className="mt-0.5 font-mono text-xl font-semibold text-ink">{value}</p>
-    </div>
+    <p>
+      <span className="text-accent">&quot;{k}&quot;</span>
+      <span className="text-ink-mute">: </span>
+      {typeof value === 'number' ? (
+        <span className="text-ink">{value}</span>
+      ) : (
+        <span className="text-ink">&quot;{value}&quot;</span>
+      )}
+      {!last && <span className="text-ink-mute">,</span>}
+    </p>
   );
 }
 
@@ -77,14 +83,18 @@ export function GitHubActivity({ githubUrl }: { githubUrl: string }) {
       <div className="grid gap-5 md:grid-cols-[0.9fr_1.1fr]">
         <div className="spotlight-parent relative z-0 overflow-hidden rounded-xl border border-line bg-bg-tint p-5 sm:p-6">
           <span className="spotlight" />
-          <div className="grid grid-cols-2 gap-3">
-            <Stat label="public repos" value={stats.publicRepos} />
-            <Stat label="total stars" value={stats.stars} />
-            <Stat label="followers" value={stats.followers} />
-            <Stat
-              label="top language"
-              value={stats.languages[0]?.name ?? '—'}
-            />
+          <p className="mb-2 font-mono text-xs text-ink-mute">
+            <span className="text-accent">$</span> curl -s api.github.com/users/{username}
+          </p>
+          <div className="rounded-lg border border-line bg-bg p-4 font-mono text-[0.82rem] leading-relaxed">
+            <p className="text-ink-mute">{'{'}</p>
+            <div className="space-y-1 pl-4">
+              <JsonRow k="public_repos" value={stats.publicRepos} />
+              <JsonRow k="total_stars" value={stats.stars} />
+              <JsonRow k="followers" value={stats.followers} />
+              <JsonRow k="top_language" value={stats.languages[0]?.name ?? '—'} last />
+            </div>
+            <p className="text-ink-mute">{'}'}</p>
           </div>
 
           {stats.languages.length > 0 && (
@@ -172,7 +182,7 @@ export function GitHubActivity({ githubUrl }: { githubUrl: string }) {
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+            className="hv-icon mt-4 inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
           >
             <Icon name="external-link" className="h-3.5 w-3.5" /> view all repositories on GitHub
           </a>

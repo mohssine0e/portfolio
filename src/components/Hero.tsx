@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import type { PortfolioData } from '../types';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { Icon } from './Icon';
@@ -105,13 +104,7 @@ export function Hero({
   const [roleIndex, setRoleIndex] = useState(0);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const promptRef = useRef<HTMLParagraphElement>(null);
-  const [promptLit, setPromptLit] = useState(
-    () =>
-      !(
-        window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ),
-  );
+  const [promptLit, setPromptLit] = useState(false);
 
   const ROLES = [
     data.personal.title,
@@ -123,9 +116,8 @@ export function Hero({
 
   useEffect(() => setLoaded(true), []);
 
-  // On pointer devices the invert lens exists: keep the whoami line hidden
-  // until the lens circle hovers over it. On touch / reduced motion it stays
-  // visible and nothing is hidden.
+  // The whoami line always stays visible (at low opacity). On pointer devices
+  // the invert lens brightens it when the lens circle hovers over it.
   useEffect(() => {
     const capable =
       window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
@@ -243,39 +235,41 @@ export function Hero({
       <Wrap className="relative z-[1] grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
         {/* Left Column: Status, Identity, Bio & Stack */}
         <div className="min-w-0">
-          {/* Status Pill + One-Click Copy Email */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-7 flex flex-wrap items-center gap-2.5"
-          >
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent-soft px-3.5 py-1.5 font-mono text-xs text-accent shadow-[0_0_24px_rgba(0,229,160,0.18)]">
-              <span className="pulse-dot h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-              <span>Open to PFE Internships (5–6 mos) • {data.personal.location}</span>
-            </div>
+          {/* Terminal status line: availability, location, and one-click copy email */}
+          <div className="hero-in mb-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-ink-soft">
+            <span className="inline-flex items-center gap-2">
+              <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              <span>
+                <span className="text-accent">open</span> · PFE internship (5–6 mos)
+              </span>
+            </span>
+            <span className="hidden h-3 w-px bg-line sm:inline-block" aria-hidden="true" />
+            <span className="text-ink-mute">{data.personal.location}</span>
+            <span className="hidden h-3 w-px bg-line sm:inline-block" aria-hidden="true" />
             <button
               type="button"
               onClick={copyEmail}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-bg-raised/75 px-3 py-1.5 font-mono text-[0.72rem] text-ink-soft transition-colors hover:border-accent/50 hover:text-accent"
+              className="hv-icon inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 font-mono text-xs text-ink-soft transition-colors hover:text-accent"
             >
               <Icon name={copiedEmail ? 'check' : 'copy'} className="h-3 w-3 text-accent" />
               <span>{copiedEmail ? 'copied!' : data.personal.email}</span>
             </button>
-          </motion.div>
+          </div>
 
           <p
             ref={promptRef}
             className={`terminal-line transition-[opacity,filter,transform] duration-300 ease-out ${
-              promptLit
-                ? 'translate-y-0 opacity-100 blur-none'
-                : 'pointer-events-none translate-y-1 opacity-0 blur-[3px]'
+              promptLit ? 'opacity-100 blur-none' : 'opacity-60 blur-[0.3px]'
             }`}
           >
             <span className="text-accent">guest@portfolio:~$</span>{' '}
-            <span aria-hidden="true">
+            <span>
               {typed}
-              {!done && <span className="cursor-blink text-accent">█</span>}
+              {!done && (
+                <span className="cursor-blink text-accent" aria-hidden="true">
+                  █
+                </span>
+              )}
             </span>
           </p>
 
@@ -296,53 +290,34 @@ export function Hero({
           </h1>
 
           <div className="hero-fade hero-fade-1 mt-3 min-h-[1.6rem] font-mono text-[1.05rem] font-medium text-accent">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={roleIndex}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25 }}
-                className="inline-block"
-              >
-                {ROLES[roleIndex]}
-                {done && <span className="cursor-blink text-accent">█</span>}
-              </motion.span>
-            </AnimatePresence>
+            <span key={roleIndex} className="role-in inline-block">
+              {ROLES[roleIndex]}
+              {done && <span className="cursor-blink text-accent">█</span>}
+            </span>
           </div>
 
-          {/* Stack Row with Discord-style spring hover & Vertical Dividers */}
-          <div className="hero-fade hero-fade-3 mt-7 flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-xs text-ink-soft">
+          {/* Stack list: plain terminal text, click filters the projects, hover sweeps an underline */}
+          <div className="hero-fade hero-fade-3 mt-7 font-mono text-xs">
             <span className="text-ink-mute">stack:</span>
-            {STACK_ITEMS.map((item, idx) => (
-              <span key={item.name} className="inline-flex items-center gap-1.5">
-                <motion.button
-                  type="button"
-                  onClick={() => onSelectTech(item.name)}
-                  whileHover={{ scale: 1.18, y: -3 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 18 }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-1.5 py-0.5 font-mono text-xs transition-colors hover:bg-accent-soft hover:text-accent"
-                >
-                  {item.icon}
-                  <span className="text-ink/90">{item.name}</span>
-                </motion.button>
-                {idx < STACK_ITEMS.length - 1 && (
-                  <span className="text-line" aria-hidden="true">
-                    |
-                  </span>
-                )}
-              </span>
-            ))}
+            <ul className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+              {STACK_ITEMS.map((item) => (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTech(item.name)}
+                    className="hv-icon inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 font-mono text-xs text-ink-soft transition-colors hover:text-accent"
+                  >
+                    <span>{item.icon}</span>
+                    <span>{item.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
         {/* Right Column: Atmospheric Backdrop, Seamless Portrait & Action Row */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="relative flex flex-col items-center justify-center"
-        >
+        <div className="hero-avatar relative flex flex-col items-center justify-center">
           <div className="relative flex h-[300px] w-full max-w-[450px] items-end justify-center sm:h-[370px] lg:h-[420px]">
             {/* Faint architectural grid & emerald radial glow */}
             <div
@@ -397,16 +372,24 @@ export function Hero({
                 draggable={false}
                 fetchPriority="high"
                 style={{
-                  maskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 98%)',
+                  maskImage: 'radial-gradient(ellipse 105% 85% at 50% 25%, black 60%, transparent 78%)',
+                  WebkitMaskImage: 'radial-gradient(ellipse 105% 85% at 50% 25%, black 60%, transparent 78%)',
                 }}
-                className="h-[280px] w-[230px] object-cover object-top will-change-transform sm:h-[350px] sm:w-[290px] lg:h-[395px] lg:w-[330px]"
+                className="h-[310px] w-[255px] object-cover object-top will-change-transform sm:h-[385px] sm:w-[318px] lg:h-[435px] lg:w-[362px]"
               />
             </div>
           </div>
 
+          {/* Lens hint: only shown where the lens works (fine pointer, motion allowed) */}
+          <p className="lens-hint relative z-20 mt-3 items-center gap-2 font-mono text-[0.68rem] tracking-wide text-ink-mute">
+            <span className="text-accent" aria-hidden="true">
+              ◎
+            </span>
+            hold or double-click to scan
+          </p>
+
           {/* Action Buttons: Primary row (Send me a message + CV), Secondary row (GitHub + LinkedIn) */}
-          <div className="relative z-20 mt-4 flex flex-col items-center gap-2.5">
+          <div className="relative z-20 mt-3 flex flex-col items-center gap-2.5">
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <Magnetic>
                 <button
@@ -457,7 +440,7 @@ export function Hero({
                   href={data.socials.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+                  className="hv-icon hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
                   style={{ '--d': '0.28s' } as CSSProperties}
                 >
                   <Icon name="github" className="h-3.5 w-3.5" /> GitHub
@@ -471,7 +454,7 @@ export function Hero({
                   href={data.socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
+                  className="hv-icon hero-pop inline-flex items-center gap-1.5 font-mono text-xs text-ink-soft no-underline transition-colors hover:text-accent"
                   style={{ '--d': '0.34s' } as CSSProperties}
                 >
                   <Icon name="linkedin" className="h-3.5 w-3.5" /> LinkedIn
@@ -479,14 +462,15 @@ export function Hero({
               </Magnetic>
             </div>
           </div>
-        </motion.div>
+        </div>
       </Wrap>
 
       <a
         href="#about"
-        className="hero-fade hero-fade-3 absolute bottom-20 left-1/2 hidden -translate-x-1/2 font-mono text-xs text-ink-mute no-underline transition-colors hover:text-accent lg:inline-block"
+        className="hv-first hero-fade hero-fade-3 absolute bottom-20 left-1/2 hidden -translate-x-1/2 font-mono text-xs text-ink-mute no-underline transition-colors hover:text-accent lg:inline-block"
       >
-        $ scroll down <span className="inline-block animate-[bounce-slow_2s_ease-in-out_infinite]">↓</span>
+        $ <span className="hv-char">s</span>croll down{' '}
+        <span className="inline-block animate-[bounce-slow_2s_ease-in-out_infinite]">↓</span>
       </a>
     </header>
   );

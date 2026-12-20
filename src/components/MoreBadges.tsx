@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
 import type { Certification, Language, LeadershipRole } from '../types';
-import { Icon } from './Icon';
 import { TerminalSection } from './TerminalSection';
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Key({ children }: { children: string }) {
+  return <span className="text-accent">{children}</span>;
+}
+
+function Line({ indent = 0, children }: { indent?: number; children: ReactNode }) {
   return (
-    <div className="spotlight-parent relative z-0 overflow-hidden rounded-lg border border-line bg-bg-raised p-5">
-      <span className="spotlight" />
-      <p className="mb-4 font-mono text-xs font-semibold tracking-widest text-ink-mute uppercase">
-        <span className="text-accent"># </span>
-        {title}
-      </p>
+    <p className="break-words" style={{ paddingLeft: `${indent * 0.9}rem` }}>
       {children}
-    </div>
+    </p>
   );
 }
 
@@ -35,69 +33,81 @@ export function MoreBadges({
       command="cat extras.yml"
       tint
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Panel title="certifications">
-          <div className="space-y-4">
-            {certifications.map((c) => (
-              <div key={c.id} className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
-                  <Icon name="award" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm leading-snug font-medium text-ink">{c.name}</p>
-                  <p className="mt-0.5 text-xs text-ink-mute">
-                    {c.issuer} · {c.status === 'in-progress' ? 'in progress' : c.year}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Panel>
+      <div className="spotlight-parent relative overflow-hidden rounded-xl border border-line bg-bg-tint p-5 font-mono text-[0.82rem] leading-relaxed sm:p-6">
+        <span className="spotlight" />
 
-        <Panel title="languages">
-          <ul className="space-y-2.5">
-            {languages.map((l) => (
-              <li key={l.language} className="flex items-baseline justify-between gap-4 border-b border-line pb-2.5 font-mono text-sm last:border-0 last:pb-0">
-                <span className="text-ink">{l.language}</span>
-                <span className="text-xs text-ink-mute">{l.proficiency}</span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel title="leadership">
-          {leadership.roles.map((r) => (
-            <div key={r.title}>
-              <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
-                  <Icon name="crown" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm leading-snug font-medium text-ink">{r.title}</p>
-                  <p className="mt-0.5 text-xs text-ink-mute">{r.organization}</p>
-                </div>
-              </div>
-              <ul className="mt-3 space-y-1 font-mono text-[0.8rem] text-ink-soft">
-                {r.responsibilities.map((resp, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="text-accent">+</span>
-                    <span>{resp}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Panel>
-
-        <Panel title="interests">
-          <div className="flex flex-wrap gap-2">
-            {interests.map((interest) => (
-              <span key={interest} className="chip">
-                {interest}
+        <Line>
+          <Key>certifications:</Key>
+        </Line>
+        {certifications.map((c) => (
+          <div key={c.id} className="mt-1">
+            <Line indent={1}>
+              <span className="text-ink-mute">- </span>
+              <Key>name:</Key> <span className="text-ink">{c.name}</span>
+            </Line>
+            <Line indent={2}>
+              <Key>issuer:</Key> <span className="text-ink-soft">{c.issuer}</span>
+            </Line>
+            <Line indent={2}>
+              <Key>year:</Key>{' '}
+              <span className="text-ink-soft">
+                {c.status === 'in-progress' ? 'in progress' : c.year}
               </span>
+            </Line>
+          </div>
+        ))}
+
+        <Line>
+          <span className="mt-4 block" />
+          <Key>languages:</Key>
+        </Line>
+        {languages.map((l) => (
+          <div key={l.language} className="mt-1">
+            <Line indent={1}>
+              <span className="text-ink-mute">- </span>
+              <Key>language:</Key> <span className="text-ink">{l.language}</span>
+            </Line>
+            <Line indent={2}>
+              <Key>proficiency:</Key> <span className="text-ink-soft">{l.proficiency}</span>
+            </Line>
+          </div>
+        ))}
+
+        <Line>
+          <span className="mt-4 block" />
+          <Key>leadership:</Key>
+        </Line>
+        {leadership.roles.map((r) => (
+          <div key={r.title} className="mt-1">
+            <Line indent={1}>
+              <span className="text-ink-mute">- </span>
+              <Key>title:</Key> <span className="text-ink">{r.title}</span>
+            </Line>
+            <Line indent={2}>
+              <Key>organization:</Key> <span className="text-ink-soft">{r.organization}</span>
+            </Line>
+            <Line indent={2}>
+              <Key>responsibilities:</Key>
+            </Line>
+            {r.responsibilities.map((resp, i) => (
+              <Line key={i} indent={3}>
+                <span className="text-ink-mute">- </span>
+                <span className="text-ink-soft">{resp}</span>
+              </Line>
             ))}
           </div>
-        </Panel>
+        ))}
+
+        <Line>
+          <span className="mt-4 block" />
+          <Key>interests:</Key>
+        </Line>
+        {interests.map((interest) => (
+          <Line key={interest} indent={1}>
+            <span className="text-ink-mute">- </span>
+            <span className="text-ink-soft">{interest}</span>
+          </Line>
+        ))}
       </div>
     </TerminalSection>
   );

@@ -32,12 +32,15 @@ export function GutterRail() {
               <a
                 href={`#${s.id}`}
                 aria-current={active ? 'true' : undefined}
-                className={`flex items-baseline gap-2 py-1.5 pl-4 no-underline transition-colors ${
-                  active ? 'text-accent' : 'text-ink-mute hover:text-ink-soft'
+                className={`hv-first flex items-baseline gap-2 py-1.5 pl-4 no-underline transition-colors ${
+                  active ? 'text-accent' : 'text-ink-mute hover:text-accent'
                 }`}
               >
                 <span className={active ? 'text-accent/60' : 'text-line'}>{s.num}</span>
-                <span>{s.label.toLowerCase()}</span>
+                <span>
+                  <span className="hv-char">{s.label[0].toLowerCase()}</span>
+                  {s.label.slice(1).toLowerCase()}
+                </span>
               </a>
             </li>
           );

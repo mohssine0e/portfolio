@@ -149,16 +149,9 @@ export function LensAsciiLayer() {
       lctx.beginPath();
       lctx.arc(lx, ly, innerR, 0, Math.PI * 2);
       lctx.clip();
-      // dark backing: solid over the upper photo, then fading out toward the
-      // bottom; the lower cells add their own ragged patches on top
-      const back = lctx.createLinearGradient(0, rect.top, 0, rect.bottom);
-      back.addColorStop(0, BG);
-      back.addColorStop(0.55, BG);
-      back.addColorStop(0.68, 'rgba(3, 8, 7, 0.82)');
-      back.addColorStop(0.82, 'rgba(3, 8, 7, 0.42)');
-      back.addColorStop(0.95, 'rgba(3, 8, 7, 0.08)');
-      back.addColorStop(1, 'rgba(3, 8, 7, 0)');
-      lctx.fillStyle = back;
+      // dark backing stays solid across the photo; the portrait's own radial
+      // fade mask (applied below) fades it out together with the glyphs
+      lctx.fillStyle = BG;
       lctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
 
       // photo is object-cover object-top inside the portrait element
@@ -233,7 +226,8 @@ export function LensAsciiLayer() {
           // drift upward faster the lower they sit, so the edge melts away
           let gx = cx;
           let gy = cy;
-          const dis = Math.max(0, Math.min(1, ((cy - rect.top) / rect.height - 0.5) / 0.5));
+          // bottom dissolve starts near the mask fade so both end together
+          const dis = Math.max(0, Math.min(1, ((cy - rect.top) / rect.height - 0.72) / 0.2));
           const ease = dis * dis * (3 - 2 * dis);
           if (ease > 0) {
             const tq = Math.floor(t * 7 + h * 20);
@@ -259,6 +253,24 @@ export function LensAsciiLayer() {
       lctx.globalCompositeOperation = 'destination-in';
       lctx.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
       lctx.drawImage(img, ox, oy, nw * s, nh * s);
+
+      // apply the same radial fade mask as the portrait itself, so the ASCII
+      // and backing fade out in exactly the same place (below the shoulders)
+      const mcx = rect.left + rect.width * 0.5;
+      const mcy = rect.top + rect.height * 0.25;
+      const mrx = rect.width * 1.05;
+      const mry = rect.height * 0.85;
+      lctx.save();
+      lctx.translate(mcx, mcy);
+      lctx.scale(mrx, mry);
+      const fade = lctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      fade.addColorStop(0, 'rgba(0,0,0,1)');
+      fade.addColorStop(0.6, 'rgba(0,0,0,1)');
+      fade.addColorStop(0.78, 'rgba(0,0,0,0)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = fade;
+      lctx.fillRect(-2, -2, 4, 4);
+      lctx.restore();
       lctx.globalCompositeOperation = 'source-over';
 
       // composite the masked circle region onto the screen-sized canvas
@@ -268,21 +280,34 @@ export function LensAsciiLayer() {
 
     function loop(now: number) {
       raf = 0;
+      if (document.hidden) return;
       draw(now);
       if (lensState.open || lensState.scale > 0.01) raf = requestAnimationFrame(loop);
     }
 
     const unsubOpen = subscribeLensOpen((open) => {
-      if (open && !raf) raf = requestAnimationFrame(loop);
+      if (open && !raf && !document.hidden) raf = requestAnimationFrame(loop);
     });
     // redraw right after the lens paints so the circle and its ASCII stay aligned
     const unsubFrame = subscribeLensFrame((now) => {
-      if (lensState.open || lensState.scale > 0.01) draw(now);
+      if (!document.hidden && (lensState.open || lensState.scale > 0.01)) draw(now);
     });
+
+    // stop the loop in a hidden tab; resume it when the tab comes back
+    function onVisibility() {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf && (lensState.open || lensState.scale > 0.01)) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       unsubOpen();
       unsubFrame();
+      document.removeEventListener('visibilitychange', onVisibility);
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };

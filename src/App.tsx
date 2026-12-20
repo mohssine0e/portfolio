@@ -116,9 +116,18 @@ export default function App() {
         onOpenCV={(lang) => setCvLang(lang)}
         onOpenPing={() => setPingOpen(true)}
       />
-      <About personal={data.personal} />
+      <About
+        personal={data.personal}
+        experience={data.experience}
+        education={data.education}
+        interests={data.interests}
+      />
       <Skills skills={data.technical_skills} />
-      <ExperienceEducation experience={data.experience} education={data.education} />
+      <ExperienceEducation
+        experience={data.experience}
+        education={data.education}
+        author={data.personal.name}
+      />
       <Projects
         projects={data.projects}
         techFilter={techFilter}
@@ -131,10 +140,15 @@ export default function App() {
         languages={data.languages}
         interests={data.interests}
       />
-      <Contact data={data} />
+      <Contact data={data} onOpenCV={(lang) => setCvLang(lang)} />
       <Footer name={data.personal.name} socials={data.socials} />
       <FloatingDock onOpenPalette={() => setPaletteOpen(true)} />
-      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} data={data} />
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        data={data}
+        onOpenCV={(lang) => setCvLang(lang)}
+      />
       <CVModal
         lang={cvLang}
         cvEn={data.socials.cv_en}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import type { Project } from '../types';
 import { Icon } from './Icon';
 import { TerminalSection } from './TerminalSection';
@@ -60,11 +59,8 @@ function ProjectCard({
   const repo = repoLabel(project);
 
   return (
-    <motion.div
-      layoutId={`project-card-${project.id}`}
+    <div
       onClick={onSelect}
-      whileHover={{ y: -4 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 26 }}
       className="project-card spotlight-parent flex h-full w-full cursor-pointer flex-col"
     >
       <span className="spotlight" />
@@ -73,7 +69,6 @@ function ProjectCard({
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: dotColor }} />
           <span className="truncate font-mono text-sm text-ink-soft">{repo}</span>
         </div>
-        <span className="shrink-0 font-mono text-[0.68rem] text-accent">expand &rarr;</span>
       </div>
       <h3 className="text-[1.2rem] font-medium leading-snug">{project.name}</h3>
       <p className="mt-1 mb-4 text-sm leading-relaxed text-ink-soft">{project.description}</p>
@@ -89,9 +84,12 @@ function ProjectCard({
           <img
             src={project.image}
             alt={`${project.name} screenshot`}
+            width={1280}
+            height={720}
             loading="lazy"
+            decoding="async"
             draggable={false}
-            className="block w-full"
+            className="block aspect-video w-full object-cover object-top"
           />
         ) : Diagram ? (
           <div className="p-3.5">
@@ -116,7 +114,7 @@ function ProjectCard({
           <span className="chip">+{project.technologies.length - 5}</span>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -157,19 +155,17 @@ function ProjectModal({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${project.name} details`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-md sm:p-6"
+      className="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-bg/80 p-4 backdrop-blur-md sm:p-6"
     >
-      <motion.div
-        layoutId={`project-card-${project.id}`}
-        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-        className="relative max-h-[88vh] w-full max-w-[680px] overflow-y-auto rounded-xl border border-line bg-bg-raised p-6 shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
+      <div
+        className="modal-panel relative max-h-[88vh] w-full max-w-[680px] overflow-y-auto rounded-xl border border-line bg-bg-raised p-6 shadow-[0_24px_70px_rgba(0,0,0,0.75)]"
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -208,8 +204,11 @@ function ProjectModal({
             <img
               src={project.image}
               alt={`${project.name} screenshot`}
+              width={1280}
+              height={720}
+              decoding="async"
               draggable={false}
-              className="block w-full"
+              className="block aspect-video w-full object-cover object-top"
             />
           ) : Diagram ? (
             <div className="p-4">
@@ -258,8 +257,8 @@ function ProjectModal({
             </a>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -334,9 +333,9 @@ export function Projects({
               <button
                 type="button"
                 onClick={onClearFilter}
-                className="cursor-pointer rounded border border-accent/40 bg-accent-soft px-2 py-0.5 font-mono text-[0.68rem] text-accent hover:bg-accent hover:text-bg"
+                className="hv-first cursor-pointer rounded border border-accent/40 bg-accent-soft px-2 py-0.5 font-mono text-[0.68rem] text-accent hover:bg-accent hover:text-bg"
               >
-                clear &times;
+                <span className="hv-char">c</span>lear &times;
               </button>
             )}
           </div>
@@ -378,11 +377,9 @@ export function Projects({
         </div>
       </div>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-        )}
-      </AnimatePresence>
+      {selectedProject && (
+        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      )}
     </TerminalSection>
   );
 }
