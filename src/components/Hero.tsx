@@ -53,9 +53,9 @@ const STACK_ITEMS = [
     ),
   },
   {
-    name: 'Terraform',
+    name: 'RabbitMQ',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-purple-400" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2">
         <polygon points="4 4 11 8 11 15 4 11" />
         <polygon points="13 8 20 4 20 11 13 15" />
         <polygon points="13 16 20 12 20 19 13 23" />
@@ -108,8 +108,8 @@ export function Hero({
 
   const ROLES = [
     data.personal.title,
-    'Distributed Systems & Microservices',
-    'Java 21 · Spring Boot 3 · Cloud-Native',
+    'Backend Engineering · Distributed Systems',
+    'DevOps · Docker · Kubernetes · CI/CD',
   ];
 
   const { typed, done } = useTypewriter('whoami --verbose', 40);
@@ -240,7 +240,7 @@ export function Hero({
             <span className="inline-flex items-center gap-2">
               <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
               <span>
-                <span className="text-accent">open</span> · PFE internship (5–6 mos)
+                <span className="text-accent">open</span> · {data.personal.availability}
               </span>
             </span>
             <span className="hidden h-3 w-px bg-line sm:inline-block" aria-hidden="true" />
@@ -296,6 +296,14 @@ export function Hero({
             </span>
           </div>
 
+          <p className="hero-fade hero-fade-2 mt-4 max-w-[58ch] text-sm leading-relaxed text-ink-soft sm:text-base">
+            {data.personal.description}
+          </p>
+          <p className="hero-fade hero-fade-2 mt-4 flex items-start gap-2 text-sm text-ink">
+            <span className="mt-1 text-accent" aria-hidden="true">◆</span>
+            {data.certifications[0]?.name}
+          </p>
+
           {/* Stack list: plain terminal text, click filters the projects, hover sweeps an underline */}
           <div className="hero-fade hero-fade-3 mt-7 font-mono text-xs">
             <span className="text-ink-mute">stack:</span>
@@ -318,7 +326,7 @@ export function Hero({
 
         {/* Right Column: Atmospheric Backdrop, Seamless Portrait & Action Row */}
         <div className="hero-avatar relative flex flex-col items-center justify-center">
-          <div className="relative flex h-[300px] w-full max-w-[450px] items-end justify-center sm:h-[370px] lg:h-[420px]">
+          <div className="relative order-last flex h-[300px] w-full max-w-[450px] items-end justify-center sm:h-[370px] lg:order-none lg:h-[420px]">
             {/* Faint architectural grid & emerald radial glow */}
             <div
               className="pointer-events-none absolute inset-0 rounded-full opacity-35"
@@ -389,7 +397,7 @@ export function Hero({
           </p>
 
           {/* Action Buttons: Primary row (Send me a message + CV), Secondary row (GitHub + LinkedIn) */}
-          <div className="relative z-20 mt-3 flex flex-col items-center gap-2.5">
+          <div className="relative z-20 order-first mt-3 flex flex-col items-center gap-2.5 lg:order-none">
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <Magnetic>
                 <button

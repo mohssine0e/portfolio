@@ -1,11 +1,11 @@
 {
   "personal": {
     "name": "Mohssine Echlaihi",
-    "title": "Software Engineering Student | Java & Spring Boot Backend Engineer",
+    "title": "Final-year Software Engineering Student | Java Backend & DevOps",
     "email": "mohssineechlaihi85@gmail.com",
-    "phone": "+212 613 757 244",
-    "location": "Fkih Ben Salah, Morocco",
-    "description": "Final-year Software Engineering student at ENSA Al Hoceima (ENSAH), focused on Java backend development and distributed systems. Hands-on experience designing Spring Boot microservices, REST APIs, and full-stack applications. Fast learner, strong problem-solver, and active open-source / Linux user. Seeking a PFE internship (5-6 months) to contribute to real-world backend/software engineering projects."
+    "location": "Morocco",
+    "description": "Final-year Software Engineering student at ENSA Al Hoceima. I build backend services and developer infrastructure with Java, Spring Boot, PostgreSQL, Docker and Kubernetes, with two hands-on internships at ShiftBricks.",
+    "availability": "PFE internship · 5–6 months · February 1, 2027"
   },
   "socials": {
     "github": "https://github.com/mohssine0e",
@@ -16,7 +16,7 @@
   },
   "technical_skills": {
     "programming": [
-      "Java (21, Virtual Threads)",
+      "Java 21",
       "TypeScript",
       "JavaScript",
       "SQL",
@@ -24,48 +24,47 @@
       "Bash"
     ],
     "backend": [
-      "Java",
       "Spring Boot 3",
       "Spring Security",
       "Spring Data JPA",
       "Spring Cloud Gateway",
-      "WebClient",
-      "RabbitMQ",
+      "Laravel",
       "REST APIs",
-      "SSE / WebSocket"
+      "RabbitMQ",
+      "Azure Service Bus",
+      "SSE"
     ],
     "frontend": [
-      "React 19",
+      "React",
       "TypeScript",
-      "HTML5",
-      "CSS3",
-      "Tailwind CSS",
-      "Chakra UI",
-      "Bootstrap"
+      "HTML / CSS",
+      "Tailwind CSS"
     ],
     "databases": [
       "PostgreSQL",
       "MySQL",
-      "Database-per-service Pattern"
+      "Flyway",
+      "Database-per-service pattern"
     ],
     "devops_tools": [
-      "Docker",
-      "Docker Engine API",
-      "Terraform",
-      "Testcontainers",
+      "Linux (Arch)",
+      "Docker / Docker Compose",
+      "Kubernetes (Kind / Minikube)",
       "GitHub Actions",
-      "GitLab CI",
-      "Linux",
-      "Git"
+      "GitLab CI/CD",
+      "Jenkins",
+      "Git",
+      "Prometheus / Grafana",
+      "Trivy"
     ],
     "concepts": [
-      "Distributed Systems",
-      "Microservices Architecture",
-      "Event-Driven Architecture",
-      "REST API Design",
-      "Relational Database Modeling",
-      "Unit & Integration Testing (JUnit, Mockito, Vitest, MSW)",
-      "CI/CD Automation"
+      "Microservices & distributed systems",
+      "Event-driven architecture",
+      "Transactional outbox",
+      "REST API design",
+      "JUnit 5 / Mockito",
+      "Testcontainers",
+      "CI/CD automation"
     ]
   },
   "experience": [
@@ -75,12 +74,21 @@
       "position": "Full-Stack Java / React Intern (PFA)",
       "duration": "Jul 2026 – Aug 2026 (2 months)",
       "location": "Morocco",
-      "technologies": ["Java 21", "Spring Boot 3", "React 19", "TypeScript", "Azure Service Bus", "PostgreSQL", "Docker", "Vitest", "Chakra UI"],
+      "technologies": [
+        "Java 21",
+        "Spring Boot 3",
+        "Azure Service Bus",
+        "PostgreSQL",
+        "OpenAPI",
+        "JUnit 5",
+        "Mockito",
+        "React"
+      ],
       "responsibilities": [
-        "Extended an intelligent accounting pipeline by integrating end-to-end bank statement processing (asynchronous ingestion, matching, and reconciliation)",
-        "Developed a bank reconciliation engine in Spring Boot 3 featuring automated invoice-transaction matching, balance verification, and accounting plan mapping",
-        "Created a dual-panel workspace UI in React 19 / TypeScript / Chakra UI with integrated PDF previewing and inline transaction editing",
-        "Executed unit and integration tests (JUnit, Mockito, Vitest, MSW) and generated client APIs via OpenAPI specifications"
+        "Integrated asynchronous bank-statement ingestion into an accounting pipeline using Azure Service Bus.",
+        "Developed Spring Boot reconciliation logic for invoice–transaction matching, balance verification and accounting-plan mapping.",
+        "Defined REST API contracts with OpenAPI and exercised backend behavior with JUnit 5 and Mockito.",
+        "Contributed to the React workflow for reviewing and editing transaction data."
       ]
     },
     {
@@ -89,58 +97,146 @@
       "position": "Web Development Intern",
       "duration": "Jul 2025 – Aug 2025 (2 months)",
       "location": "Morocco",
-      "technologies": ["Laravel", "PostgreSQL", "Docker", "Docker Compose", "GitLab CI/CD", "REST APIs"],
+      "technologies": [
+        "Laravel",
+        "PostgreSQL",
+        "Docker Compose",
+        "GitLab CI/CD",
+        "REST APIs"
+      ],
       "responsibilities": [
-        "Designed, developed, and deployed an end-to-end full-stack license management platform from requirements analysis to production release",
-        "Implemented role-based access control (RBAC), multi-tenant authentication, and core business logic using Laravel MVC and REST APIs",
-        "Modeled a normalized PostgreSQL schema and containerized the application stack using Docker and Docker Compose for reproducible deployments"
+        "Developed a full-stack license-management platform using Laravel and PostgreSQL.",
+        "Implemented multi-tenant authentication, role-based access control and business logic exposed through REST APIs.",
+        "Containerized the application with Docker Compose and supported CI/CD through GitLab."
       ]
     }
   ],
   "projects": [
     {
       "id": 1,
-      "name": "MicroPaaS — Self-Hosted PaaS & Container Engine",
-      "description": "A self-hosted PaaS transforming Git repositories into isolated, health-checked containerized applications with real-time log streaming [In Progress].",
-      "technologies": ["Java 21", "Spring Boot 3", "Docker API", "RabbitMQ", "Terraform", "Server-Sent Events (SSE)", "Testcontainers", "GitHub Actions"],
-      "features": [
-        "Architected a self-hosted PaaS transforming Git repositories into isolated, health-checked containerized applications",
-        "Implemented an event-driven build pipeline using RabbitMQ and Java 21 Virtual Threads, achieving sub-5ms HTTP responses under high concurrency",
-        "Engineered an incremental Git caching engine and real-time log streaming over Server-Sent Events (SSE) with an in-memory replay buffer",
-        "Built a CI/CD pipeline using GitHub Actions and Testcontainers for automated testing against ephemeral PostgreSQL and RabbitMQ instances"
+      "name": "microPass — Self-hosted deployment platform",
+      "description": "A learning-first single-node PaaS that turns Git repositories into health-checked Docker deployments with live logs.",
+      "technologies": [
+        "Java 21",
+        "Spring Boot",
+        "PostgreSQL",
+        "RabbitMQ",
+        "Docker",
+        "React",
+        "SSE",
+        "Testcontainers",
+        "GitHub Actions"
       ],
-      "github": "https://github.com/mohssine0e/micropaas",
+      "features": [
+        "Stores deployment requests and publication events together using a transactional outbox; publishes to a durable RabbitMQ queue with retries.",
+        "Atomically claims queued jobs to safely handle message redelivery; incremental Git cache and process cleanup.",
+        "Builds resource-limited Docker containers and checks candidate HTTP readiness before replacing a healthy instance.",
+        "Streams live build logs via SSE; integration tests use PostgreSQL Testcontainers with GitHub Actions CI."
+      ],
+      "github": "https://github.com/mohssine0e/microPass",
       "live_demo": null,
-      "image": null
+      "image": null,
+      "kind": "Platform engineering",
+      "status": "In development",
+      "diagram": "deployment"
+    },
+    {
+      "id": 4,
+      "name": "PulseTrack — Product analytics",
+      "description": "A self-hosted analytics MVP with event ingestion, an API-key lifecycle, a dashboard and a retry-capable TypeScript SDK.",
+      "technologies": [
+        "Java 21",
+        "Spring Boot",
+        "PostgreSQL",
+        "React",
+        "TypeScript",
+        "Testcontainers",
+        "Docker"
+      ],
+      "features": [
+        "Created project-scoped ingestion keys and direct event ingestion.",
+        "Tracks event counts, trends, recent activity and unique identities.",
+        "Implemented retries with stable event identities in the TypeScript SDK.",
+        "Uses Docker Compose and PostgreSQL-backed integration tests."
+      ],
+      "github": "https://github.com/mohssine0e/pulsetrack",
+      "live_demo": null,
+      "image": null,
+      "kind": "Backend engineering",
+      "status": "MVP",
+      "diagram": "analytics"
     },
     {
       "id": 2,
-      "name": "Distributed Student Enrollment Platform",
-      "description": "A distributed microservices platform decoupling Student, Course, and Enrollment domains behind a Spring Cloud API Gateway.",
-      "technologies": ["Java 21", "Spring Boot", "Spring Cloud Gateway", "React", "Docker", "MySQL", "WebClient"],
+      "name": "Student Enrollment Microservices",
+      "description": "Independent Student, Course and Enrollment services behind a Spring Cloud API Gateway, each owning its database.",
+      "technologies": [
+        "Java 21",
+        "Spring Boot",
+        "Spring Cloud Gateway",
+        "React",
+        "Docker",
+        "MySQL",
+        "WebClient"
+      ],
       "features": [
-        "Engineered a distributed microservices platform decoupling Student, Course, and Enrollment domains behind a Spring Cloud API Gateway",
-        "Applied database-per-service pattern using isolated MySQL instances; implemented reactive WebClient for non-blocking inter-service communications",
-        "Enforced domain business rules including course capacity constraints and 24-hour cancellation windows",
-        "Containerized all microservices and database instances with Docker Compose for local orchestration"
+        "Separated student, course and enrollment domains into independent services.",
+        "Used an isolated MySQL database per data-owning service and WebClient for service communication.",
+        "Implemented course capacity and time-limited cancellation business rules.",
+        "Runs locally through Docker Compose with a React frontend."
       ],
       "github": "https://github.com/mohssine0e/student-enrollment-microservices",
       "live_demo": null,
-      "image": null
+      "image": null,
+      "kind": "Distributed systems",
+      "status": "Academic project",
+      "diagram": "microservices"
     },
     {
-      "id": 3,
-      "name": "University Academic Management Platform",
-      "description": "A multi-role academic governance system with granular role-based access control and normalized relational data model.",
-      "technologies": ["Laravel", "MySQL", "Bootstrap", "PHP", "Eloquent ORM"],
-      "features": [
-        "Built a multi-role academic governance system (admin, professor, department head) with granular role-based access control and custom middleware",
-        "Designed a normalized relational database with Eloquent ORM mappings and custom form request validation",
-        "Developed responsive UI modules for course management, academic scheduling, and faculty evaluation"
+      "id": 5,
+      "name": "ActionsPath — CI/CD learning CLI",
+      "description": "Hands-on terminal course for GitHub Actions, editable workflows, debugging scenarios and active recall.",
+      "technologies": [
+        "Python",
+        "YAML",
+        "GitHub Actions",
+        "CI/CD"
       ],
-      "github": "https://github.com/mohssine0e/academic-management-platform",
+      "features": [
+        "Organizes interactive learning into concepts, practice, scenarios and quizzes.",
+        "Provides six end-of-module labs and build-from-memory exercises.",
+        "Validates local YAML/workflow structure and uses actionlint when available; does not claim remote deployment verification.",
+        "Tracks mastery and review separately from course completion."
+      ],
+      "github": "https://github.com/mohssine0e/actionspath",
       "live_demo": null,
-      "image": null
+      "image": null,
+      "kind": "Developer tooling",
+      "status": "Open source",
+      "diagram": "learning"
+    },
+    {
+      "id": 6,
+      "name": "Kubepath — Kubernetes practice CLI",
+      "description": "Independently maintained extension of Nithin K Anil’s original Kubepath, with content, practice and reliability improvements.",
+      "technologies": [
+        "Python",
+        "Kubernetes",
+        "kubectl",
+        "Linux"
+      ],
+      "features": [
+        "Extends the original terminal-first learning experience by Nithin K Anil (Apache 2.0 license).",
+        "Supports hands-on kubectl practice and troubleshooting on real clusters.",
+        "Adds chapter recaps, application questions and persistence for reviewing progress.",
+        "Exercises Kubernetes workload configuration, services, networking and probes."
+      ],
+      "github": "https://github.com/mohssine0e/kubepath",
+      "live_demo": null,
+      "image": null,
+      "kind": "Developer tooling",
+      "status": "Open-source extension",
+      "diagram": "kubernetes"
     }
   ],
   "education": [
@@ -148,19 +244,28 @@
       "id": 1,
       "degree": "State Engineering Degree in Software Engineering",
       "institution": "National School of Applied Sciences (ENSAH), Al Hoceima",
-      "period": "2024 – 2027 (In Progress)",
-      "coursework": ["Distributed Systems", "Spring Boot & Cloud", "Software Architecture", "DevOps & Containers"]
+      "period": "2024 – 2027 (expected July 2027)",
+      "coursework": [
+        "Distributed Systems",
+        "Spring Boot & Cloud",
+        "Software Architecture",
+        "DevOps & Containers"
+      ]
     },
     {
       "id": 2,
-      "degree": "Preparatory Classes for Engineering Cycle",
+      "degree": "Integrated Preparatory Cycle",
       "institution": "National School of Applied Sciences (ENSAH), Al Hoceima",
       "period": "2022 – 2024",
-      "coursework": ["Advanced Mathematics", "Physics & Electromagnetism", "Algorithms & C Programming"]
+      "coursework": [
+        "Advanced Mathematics",
+        "Physics & Electromagnetism",
+        "Algorithms & C Programming"
+      ]
     },
     {
       "id": 3,
-      "degree": "Baccalaureate in Physics",
+      "degree": "Baccalaureate in Physics and Chemistry",
       "institution": "Lycée Bir Anzaran, Fkih Ben Salah",
       "period": "2021 – 2022",
       "honors": "Mention Très Bien"
@@ -168,10 +273,16 @@
   ],
   "certifications": [
     {
-      "id": 1,
-      "name": "Oracle Cloud Infrastructure 2025 AI Foundations Associate",
+      "id": 2,
+      "name": "Oracle Certified Professional: Java SE 11 Developer",
       "issuer": "Oracle",
-      "year": "2025"
+      "year": "November 2026"
+    },
+    {
+      "id": 1,
+      "name": "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+      "issuer": "Oracle",
+      "year": "June 2026"
     }
   ],
   "leadership": {
@@ -193,11 +304,11 @@
     },
     {
       "language": "French",
-      "proficiency": "Full Professional / C1"
+      "proficiency": "Professional working proficiency"
     },
     {
       "language": "English",
-      "proficiency": "Full Professional / C1"
+      "proficiency": "Professional working proficiency"
     }
   ],
   "interests": [

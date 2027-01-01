@@ -67,6 +67,9 @@ export function About({
           <Row k="email">
             <span className="text-ink">&quot;{personal.email}&quot;</span>
           </Row>
+          <Row k="availability">
+            <span className="text-ink">&quot;{personal.availability}&quot;</span>
+          </Row>
           <Row k="summary">
             <span className="text-ink-soft">&quot;{personal.description}&quot;</span>
           </Row>

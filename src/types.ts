@@ -4,6 +4,7 @@ export interface Personal {
   email: string;
   location: string;
   description: string;
+  availability: string;
 }
 
 export interface Socials {
@@ -45,6 +46,9 @@ export interface Project {
   live_demo: string | null;
   /** path to a real screenshot under public/, e.g. "/images/projects/foo.png"; null = placeholder */
   image: string | null;
+  kind?: string;
+  status?: string;
+  diagram?: string;
 }
 
 export interface Education {

@@ -49,7 +49,7 @@ export function MoreBadges({
               <Key>issuer:</Key> <span className="text-ink-soft">{c.issuer}</span>
             </Line>
             <Line indent={2}>
-              <Key>year:</Key>{' '}
+              <Key>earned:</Key>{' '}
               <span className="text-ink-soft">
                 {c.status === 'in-progress' ? 'in progress' : c.year}
               </span>
