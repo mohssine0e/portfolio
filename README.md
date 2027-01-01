@@ -39,6 +39,7 @@ Open the URL Vite prints (usually `http://localhost:5173`).
 npm run build     # outputs dist/
 npm run preview   # serves dist/ locally
 npm run lint      # oxlint
+node scripts/check-content.mjs # profile and project content checks
 ```
 
 ## Content and configuration

@@ -1,57 +1,28 @@
 export function PaaSArchitectureDiagram() {
+  const nodes = [
+    { x: 8, y: 14, w: 116, title: 'Spring API', sub: 'deployment request' },
+    { x: 182, y: 14, w: 116, title: 'PostgreSQL', sub: 'transaction + outbox' },
+    { x: 356, y: 14, w: 116, title: 'RabbitMQ', sub: 'durable queue' },
+    { x: 356, y: 105, w: 116, title: 'Worker', sub: 'atomic job claim' },
+    { x: 182, y: 105, w: 116, title: 'Docker', sub: 'build + readiness' },
+    { x: 8, y: 105, w: 116, title: 'SSE logs', sub: 'live deployment UI' },
+  ];
   return (
-    <svg
-      viewBox="0 0 480 160"
-      role="img"
-      aria-label="MicroPaaS Pipeline: Git Push to RabbitMQ Queue to Virtual Thread Build Engine to Isolated Docker Containers and SSE Log Stream"
-      className="block w-full max-w-[480px]"
-    >
-      {/* Git Source */}
-      <rect x="10" y="20" width="90" height="36" rx="6" className="fill-bg-tint stroke-line" />
-      <text x="55" y="42" fontSize="12" textAnchor="middle" className="fill-ink-soft font-mono">
-        Git Webhook
-      </text>
-
-      {/* RabbitMQ */}
-      <rect x="140" y="20" width="105" height="36" rx="6" className="fill-accent-soft stroke-accent" />
-      <text x="192" y="42" fontSize="12" textAnchor="middle" className="fill-ink font-mono font-medium">
-        RabbitMQ
-      </text>
-
-      {/* Java 21 Build Engine */}
-      <rect x="285" y="20" width="185" height="36" rx="6" className="fill-accent-soft stroke-accent" />
-      <text x="377" y="42" fontSize="11.5" textAnchor="middle" className="fill-ink font-mono font-medium">
-        Java 21 Virtual Threads
-      </text>
-
-      {/* Arrow from Git to RabbitMQ */}
-      <path d="M100 38 L140 38" className="fill-none stroke-ink-mute" strokeWidth={1.5} markerEnd="url(#arrow)" />
-
-      {/* Arrow from RabbitMQ to Engine */}
-      <path d="M245 38 L285 38" className="fill-none stroke-ink-mute" strokeWidth={1.5} markerEnd="url(#arrow)" />
-
-      {/* Bottom Row: Docker Container Engine + SSE Logs */}
-      <rect x="100" y="100" width="160" height="36" rx="6" className="fill-bg-tint stroke-line" />
-      <text x="180" y="122" fontSize="11.5" textAnchor="middle" className="fill-ink-soft font-mono">
-        Docker Engine API
-      </text>
-
-      <rect x="300" y="100" width="165" height="36" rx="6" className="fill-bg-tint stroke-line" />
-      <text x="382" y="122" fontSize="11.5" textAnchor="middle" className="fill-ink-soft font-mono">
-        SSE Real-Time Logs
-      </text>
-
-      {/* Downward links from Build Engine */}
-      <path d="M335 56 L200 100" className="fill-none stroke-ink-mute" strokeWidth={1.5} />
-      <path d="M415 56 L385 100" className="fill-none stroke-ink-mute" strokeWidth={1.5} />
-
-      <text x="180" y="152" fontSize="10" textAnchor="middle" className="fill-ink-mute font-mono">
-        Isolated Containers
-      </text>
-      <text x="382" y="152" fontSize="10" textAnchor="middle" className="fill-ink-mute font-mono">
-        Replay Buffer (RAM)
-      </text>
+    <svg viewBox="0 0 480 170" role="img" aria-label="microPass deployment flow: Spring REST API stores deployment and outbox in PostgreSQL; publisher sends to durable RabbitMQ queue; worker atomically claims, builds and checks Docker candidate, streams logs with SSE." className="block w-full max-w-[480px]">
+      {['M124 40 H182','M298 40 H356','M414 66 V105','M356 131 H298','M182 131 H124'].map((d) => (
+        <path key={d} d={d} className="stroke-ink-mute fill-none" strokeWidth={1.5} />
+      ))}
+      <g className="fill-accent font-mono" fontSize="11" textAnchor="middle">
+        <text x="153" y="35">→</text><text x="327" y="35">→</text>
+        <text x="414" y="88">↓</text><text x="327" y="126">←</text><text x="153" y="126">←</text>
+      </g>
+      {nodes.map((n, i) => (
+        <g key={n.title}>
+          <rect x={n.x} y={n.y} width={n.w} height={52} rx={6} className={i === 1 || i === 3 ? 'fill-accent-soft stroke-accent' : 'fill-bg-tint stroke-line'} />
+          <text x={n.x+n.w/2} y={n.y+22} fontSize="11.5" textAnchor="middle" className="fill-ink font-mono">{n.title}</text>
+          <text x={n.x+n.w/2} y={n.y+38} fontSize="8" textAnchor="middle" className="fill-ink-mute font-mono">{n.sub}</text>
+        </g>
+      ))}
     </svg>
   );
 }
-
